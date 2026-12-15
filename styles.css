@@ -428,3 +428,17 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#33415e;border-colo
  .elig th{width:104px;padding:10px}
  .elig td{padding:10px}
 }
+
+/* 16 Dec scroll re-test fixes: radar mobile stack, code font, search, brands */
+.code-val,.code-pill b{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-feature-settings:"zero" 1;letter-spacing:.08em}
+.search-hero{padding-bottom:0}
+.search-clear{color:var(--blue);font-weight:600}
+.search-results{margin-top:18px}
+.brand-count{margin-left:auto;background:#e8eef6;color:var(--ink2);font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+html[data-theme="dark"] .brand-count{background:#232f47}
+@media (max-width:640px){
+ .radar-row{flex-wrap:wrap;gap:8px 12px;padding:14px 10px}
+ .radar-main{flex:1 1 calc(100% - 44px);min-width:0}
+ .radar-title{display:block}
+ .radar-offer{flex:1 1 100%;text-align:left;white-space:normal;padding:2px 0 0 42px;font-size:13.5px;color:var(--grey)}
+}

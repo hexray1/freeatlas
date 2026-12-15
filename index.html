@@ -4,51 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FreeAtlas — Digital Deals, Sorted.</title>
-<meta name="description" content="Discover great software, startup deals, digital discounts, developer deals and referral codes, updated daily on FreeAtlas.">
+<meta name="description" content="Discover great software, startup deals, digital discounts, developer deals, freelancer offers, and student savings, updated daily on FreeAtlas.">
 <meta name="keywords" content="free deals, startup credits, referral codes, AI tools, free tier, Muse referral code, developer tools, promo codes">
 <meta property="og:title" content="FreeAtlas — Digital Deals, Sorted.">
 <meta property="og:description" content="Verified deals, credits and referral codes for builders, updated daily.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161a'/%3E%3Cpath d='M32 10 L50 48 L40 48 L32 30 L24 48 L14 48 Z' fill='%230e9f5a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44 L30 14 L38 14 L22 38 L34 38 L52 16 L56 30 L40 50 L14 50 Z' fill='%232563eb'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><div class="topbar-in">
-  <a class="brand" href="#/">
-    <span class="brand-mark"><svg width="19" height="19" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10 L50 48 L40 48 L32 30 L24 48 L14 48 Z" fill="#0e9f5a"/></svg></span>
-    <span>Free<em>Atlas</em></span>
-  </a>
-  <nav class="nav">
-    <a href="#/">Latest Deals</a>
-    <a href="#/category/AI%20Tools">AI Tools</a>
-    <a href="#/category/Startup%20Deals">Startup Deals</a>
-    <a href="#/category/Referral%20Codes">Promo Codes</a>
-    <a href="#/categories">Categories</a>
-  </nav>
-  <span class="spacer"></span>
-  <a class="btn btn-primary btn-sm" href="#/submit">+ Submit Deal</a>
-</div></header>
+<aside class="sidebar" id="sidebar"></aside>
 
-<main id="app"></main>
-
-<footer class="footer">
-  <div class="footer-grid">
-    <div>
-      <div class="brand"><span class="brand-mark"><svg width="19" height="19" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10 L50 48 L40 48 L32 30 L24 48 L14 48 Z" fill="#0e9f5a"/></svg></span><span>Free<em>Atlas</em></span></div>
-      <p>Digital deals, sorted. Verified free deals, startup credits and referral codes — checked and updated daily.</p>
-      <p><b>Get exclusive deals straight to your inbox.</b></p>
-      <form class="newsletter" onsubmit="event.preventDefault();this.innerHTML='<b style=&quot;color:var(--accent-dark)&quot;>You are on the list ✓</b>'">
-        <input type="email" required placeholder="Your email" aria-label="Email for deals newsletter">
-        <button class="btn btn-dark btn-sm" type="submit">Subscribe</button>
-      </form>
+<div class="shell">
+  <header class="topbar">
+    <button class="icon-btn only-mobile" id="btn-menu" aria-label="Open topics menu">☰</button>
+    <a class="brand only-mobile" href="#/"><span class="brand-mark">➤</span><span>FreeAtlas <b>deal</b></span></a>
+    <div class="top-search only-desktop">
+      <span class="ts-ico">⌕</span>
+      <input id="top-q" type="text" placeholder="Search deals..." aria-label="Search deals">
+      <kbd>Ctrl K</kbd>
     </div>
-    <div><h4>Explore</h4><a href="#/">Latest Deals</a><a href="#/categories">Categories</a><a href="#/category/Free%20Credits">Free Credits</a><a href="#/category/Referral%20Codes">Promo Codes</a><a href="#/submit">Submit a Deal</a></div>
-    <div><h4>Categories</h4><a href="#/category/AI%20Tools">AI Tools</a><a href="#/category/Startup%20Deals">Startup Deals</a><a href="#/category/Developer%20Tools">Developer Tools</a><a href="#/category/Free%20Credits">Freebies</a><a href="#/category/Referral%20Codes">Referral Codes</a></div>
-    <div><h4>Company</h4><a href="#/about">About</a><a href="#/editorial">Editorial Policy</a><a href="#/terms">Terms</a><a href="#/contact">Contact</a></div>
-  </div>
-  <div class="footer-base"><span>© 2026 FreeAtlas. All rights reserved.</span><span>Deals can change or expire without notice — always confirm on the official site before claiming.</span></div>
-</footer>
+    <nav class="top-nav only-desktop">
+      <a href="#/categories">▦ Explore <span class="chev">⌄</span></a>
+      <a href="#/radar">((•)) Deal Radar <span class="badge-new">NEW</span></a>
+      <a href="#/brands">◎ Browse Brands</a>
+      <a href="#/expiring" class="expiring-link">◷ Expiring</a>
+      <a class="pref-chip" href="#/about"><span class="g-mark">G</span> Add as a preferred<br>source on Google</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="btn-bell" aria-label="Notifications">🔔</button>
+    <button class="icon-btn" id="btn-grid" aria-label="Open navigation">▦</button>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="footer" id="footer"></footer>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer drawer-left" id="drawer-left" aria-label="Topics menu"></aside>
+<aside class="drawer drawer-right" id="drawer-right" aria-label="Navigation menu"></aside>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>

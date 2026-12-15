@@ -395,25 +395,75 @@ DEALS.forEach(d=>{if(!d.topic)d.topic=TOPIC_OF[d.id]||"Miscellaneous";
 
 const CATS=["AI Tools","Startup Deals","Free Credits","Referral Codes","Developer Tools"];
 const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Startup Deals":"Programmes and offers built for founders.","Free Credits":"Cloud and platform credit to build without spending.","Referral Codes":"Invite codes that reward both sides.","Developer Tools":"Free tiers for hosting, databases and dev workflow."};
+/* ---- line icon system (inline SVG, slate stroke, currentColor) ---- */
+const ICON_PATHS={
+ sparkles:'<path d="M11 4l1.7 4.6L17.5 10.2l-4.8 1.7L11 16.5l-1.7-4.6L4.5 10.2l4.8-1.6z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M19 3v3M17.5 4.5h3"/>',
+ cloud:'<path d="M17.5 19.5a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7-1.3A4.8 4.8 0 0 0 7 19.5z"/>',
+ list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.7-.4-1.2-.4-1.9 0-1 .8-1.6 2-1.6H18a3.6 3.6 0 0 0 3.5-3.8C21.2 6.7 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="15" r="1.1" fill="currentColor" stroke="none"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
+ megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+ cap:'<path d="M2 9.5 12 4l10 5.5-10 5.5z"/><path d="M6 12v4.5c0 1.7 2.7 3 6 3s6-1.3 6-3V12"/><path d="M22 9.5V15"/>',
+ shapes:'<path d="M12 3l4.2 7H7.8z"/><circle cx="7" cy="17.5" r="3"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/>',
+ gift:'<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>',
+ percent:'<circle cx="12" cy="12" r="9"/><path d="M9 15.5l6-7"/><circle cx="9.2" cy="9.2" r="1.5"/><circle cx="14.8" cy="14.8" r="1.5"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.8 1.8M9.5 2.5h5M12 2.5V5"/>',
+ dollar:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15.3 9.3c-.6-1-1.9-1.5-3.3-1.5-1.9 0-3.3 1-3.3 2.3 0 3.2 6.6 1.7 6.6 4.2 0 1.4-1.5 2.4-3.3 2.4-1.5 0-2.8-.6-3.5-1.7"/>',
+ tag:'<path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none"/>',
+ cardoff:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M4 4l16 16"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+ grid:'<circle cx="5" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.4" fill="currentColor" stroke="none"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ x:'<path d="M5 5l14 14M19 5L5 19"/>',
+ arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+ arrowL:'<path d="M20 12H5M11 6l-6 6 6 6"/>',
+ ext:'<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+ chevD:'<path d="m6 9 6 6 6-6"/>',
+ chevL:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+ chevR:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8l-5.4 2.8 1.1-6L3.2 9.4l6.1-.8z"/>',
+ radar:'<circle cx="12" cy="12" r="2.2"/><path d="M12 12 17.5 6.5"/><path d="M7.6 7.6a6.2 6.2 0 1 0 8.8 8.8"/><path d="M5 5a10 10 0 1 0 14 14"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 17c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+ mail:'<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ check:'<path d="m4 12.5 5 5L20 6.5"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ bookmark:'<path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/>',
+ share:'<circle cx="6" cy="12" r="2.8"/><circle cx="17.5" cy="5.5" r="2.8"/><circle cx="17.5" cy="18.5" r="2.8"/><path d="m8.6 10.8 6.3-3.9M8.6 13.2l6.3 3.9"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1.1" fill="currentColor" stroke="none"/>',
+ rocket:'<path d="M12 15c5-3.5 7-8.5 7-12-3.5 0-8.5 2-12 7l-3 7 7-3z"/><path d="M9 12 4.5 10.5c-1 2-1.3 4.5-1.3 4.5s2.5-.3 4.5-1.3"/><path d="M12 15l1.5 4.5c2-1 4.5-1.3 4.5-1.3s-.3-2.5-1.3-4.5"/><circle cx="14.5" cy="9.5" r="1.8"/>',
+ plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ trend:'<path d="m3 17 6-6 4 4 7-8"/><path d="M14 7h6v6"/>',
+ xlogo:'<path fill="currentColor" stroke="none" d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.5 22H3.4l7.3-8.3L1 2h6.5l4.4 5.9zm-1.1 18h1.7L7.6 3.9H5.7z"/>',
+ send:'<path d="m21.5 2.5-9.8 9.8"/><path d="M21.5 2.5 14.8 21.2l-3.1-9-9-3.1z"/>'
+};
+const ico=(n,cls)=>'<svg class="ico '+(cls||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICON_PATHS[n]||"")+'</svg>';
+const brandMark='<span class="brand-mark">'+ico("send","ico-brand")+'</span>';
 /* topics + categories like the reference layout; counts computed from catalogue */
 const TOPICS=[
- {name:"Generative AI",ico:"✦",match:d=>d.topic==="Generative AI"},
- {name:"Cloud & Hosting",ico:"☁",match:d=>d.topic==="Cloud & Hosting"},
- {name:"Productivity",ico:"▤",match:d=>d.topic==="Productivity"},
- {name:"Design & Creative",ico:"◎",match:d=>d.topic==="Design & Creative"},
- {name:"Entertainment",ico:"▶",match:d=>d.topic==="Entertainment"},
- {name:"Marketing",ico:"📣",match:d=>d.topic==="Marketing"},
- {name:"Education",ico:"🎓",match:d=>d.topic==="Education"},
- {name:"Miscellaneous",ico:"⚗",match:d=>d.topic==="Miscellaneous"}
+ {name:"Generative AI",ico:ico("sparkles"),match:d=>d.topic==="Generative AI"},
+ {name:"Cloud & Hosting",ico:ico("cloud"),match:d=>d.topic==="Cloud & Hosting"},
+ {name:"Productivity",ico:ico("list"),match:d=>d.topic==="Productivity"},
+ {name:"Design & Creative",ico:ico("palette"),match:d=>d.topic==="Design & Creative"},
+ {name:"Entertainment",ico:ico("play"),match:d=>d.topic==="Entertainment"},
+ {name:"Marketing",ico:ico("megaphone"),match:d=>d.topic==="Marketing"},
+ {name:"Education",ico:ico("cap"),match:d=>d.topic==="Education"},
+ {name:"Miscellaneous",ico:ico("shapes"),match:d=>d.topic==="Miscellaneous"}
 ];
 const inCats=(d,n)=>(d.cats||[d.category]).includes(n);
 const CATEGORIES=[
- {name:"Freebies",ico:"🎁",match:d=>inCats(d,"Freebies")},
- {name:"Discounts",ico:"🏷",match:d=>inCats(d,"Discounts")},
- {name:"Trials",ico:"◷",match:d=>inCats(d,"Trials")},
- {name:"Credits",ico:"$",match:d=>inCats(d,"Credits")},
- {name:"Promo Codes",ico:"🏷",match:d=>inCats(d,"Promo Codes")},
- {name:"No Credit Card",ico:"▭",match:d=>inCats(d,"No Credit Card")}
+ {name:"Freebies",ico:ico("gift"),match:d=>inCats(d,"Freebies")},
+ {name:"Discounts",ico:ico("percent"),match:d=>inCats(d,"Discounts")},
+ {name:"Trials",ico:ico("timer"),match:d=>inCats(d,"Trials")},
+ {name:"Credits",ico:ico("dollar"),match:d=>inCats(d,"Credits")},
+ {name:"Promo Codes",ico:ico("tag"),match:d=>inCats(d,"Promo Codes")},
+ {name:"No Credit Card",ico:ico("cardoff"),match:d=>inCats(d,"No Credit Card")}
 ];
 /* generic offer labels + display meta (no invented prices/credits/expiry) */
 const META={
@@ -449,7 +499,7 @@ const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
 async function copyText(txt,btn){try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
- if(btn){const o=btn.innerHTML;btn.innerHTML="Copied ✓";setTimeout(()=>btn.innerHTML=o,2200);}toast("Code "+txt+" copied");}
+ if(btn){const o=btn.innerHTML;btn.innerHTML="Copied "+ico("check","ico-sm");setTimeout(()=>btn.innerHTML=o,2200);}toast("Code "+txt+" copied");}
 /* ---- Logo.dev integration (publishable key, client-side safe) ----
    Real brand logos everywhere; fallback: Logo.dev -> Google favicon -> initial tile. */
 const LOGO_DEV_PK="pk_WsfiLT2CTG29Psnbbjmz_w";
@@ -485,8 +535,8 @@ function matches(d){
 }
 function sideHTML(withSearch){
  const item=(ico,name,count,href)=>`<a class="side-item" href="${href}"><span class="s-ico">${ico}</span>${name}<span class="side-count">${count}</span></a>`;
- return `<div class="brand-row"><a class="brand" href="#/"><span class="brand-mark">➤</span><span>FreeAtlas <b>deal</b></span></a><span class="moon">☾</span>${withSearch?'<button class="drawer-close" data-close aria-label="Close menu">✕</button>':""}</div>
- ${withSearch?`<form class="drawer-search" id="drawer-search"><span>⌕</span><input type="text" placeholder="Search deals..." aria-label="Search deals"><button type="submit" aria-label="Search">→</button></form>`:""}
+ return `<div class="brand-row"><a class="brand" href="#/">${brandMark}<span>FreeAtlas <b>deal</b></span></a><span class="moon" role="button" aria-label="Toggle dark mode">${ico("moon")}</span>${withSearch?'<button class="drawer-close" data-close aria-label="Close menu">'+ico("x")+'</button>':""}</div>
+ ${withSearch?`<form class="drawer-search" id="drawer-search"><span class="ds-ico">${ico("search")}</span><input type="text" placeholder="Search deals..." aria-label="Search deals"><button type="submit" aria-label="Search">${ico("arrow","ico-sm")}</button></form>`:""}
  <div class="side-label">TOPICS</div>
  ${TOPICS.map(t=>item(t.ico,t.name,DEALS.filter(t.match).length,"#/topic/"+encodeURIComponent(t.name))).join("")}
  <div class="side-label">CATEGORIES</div>
@@ -496,23 +546,23 @@ function buildChrome(){
  document.getElementById("sidebar").innerHTML=sideHTML(false);
  document.getElementById("drawer-left").innerHTML=sideHTML(true);
  document.getElementById("drawer-right").innerHTML=`
-  <div class="nav-drawer-head"><span>▦</span> Navigation <button class="drawer-close" data-close aria-label="Close navigation">✕</button></div>
+  <div class="nav-drawer-head">${ico("grid")} Navigation <button class="drawer-close" data-close aria-label="Close navigation">${ico("x")}</button></div>
   <div class="nav-drawer-body">
-   <a class="nav-item" href="#/radar"><span class="n-ico">((•))</span>Deal Radar <span class="badge-new">NEW</span></a>
-   <a class="nav-item" href="#/latest"><span class="n-ico">🏷</span>Latest Deals</a>
-   <a class="nav-item" href="#/saved"><span class="n-ico">🔖</span>Saved Deals</a>
-   <a class="nav-item" href="#/student"><span class="n-ico">🎓</span>Student Deals</a>
-   <a class="nav-item" href="#/startup"><span class="n-ico">🚀</span>Startup Deals</a>
-   <a class="nav-item" href="#/brands"><span class="n-ico">◎</span>Browse Brands</a>
-   <a class="nav-item" href="#/expiring"><span class="n-ico">◷</span>Expiring Deals</a>
-   <a class="nav-item" href="#/blog"><span class="n-ico">▤</span>Blog</a>
-   <a class="nav-submit" href="#/submit"><span>⊕</span>Submit Deal</a>
+   <a class="nav-item" href="#/radar"><span class="n-ico">${ico("radar")}</span>Deal Radar <span class="badge-new">NEW</span></a>
+   <a class="nav-item" href="#/latest"><span class="n-ico">${ico("tag")}</span>Latest Deals</a>
+   <a class="nav-item" href="#/saved"><span class="n-ico">${ico("bookmark")}</span>Saved Deals</a>
+   <a class="nav-item" href="#/student"><span class="n-ico">${ico("cap")}</span>Student Deals</a>
+   <a class="nav-item" href="#/startup"><span class="n-ico">${ico("rocket")}</span>Startup Deals</a>
+   <a class="nav-item" href="#/brands"><span class="n-ico">${ico("layers")}</span>Browse Brands</a>
+   <a class="nav-item" href="#/expiring"><span class="n-ico">${ico("timer")}</span>Expiring Deals</a>
+   <a class="nav-item" href="#/blog"><span class="n-ico">${ico("list")}</span>Blog</a>
+   <a class="nav-submit" href="#/submit">${ico("plus")}Submit Deal</a>
    <a class="pref-card" href="https://www.google.com/preferences/source?q=freeatlas.vercel.app" target="_blank" rel="noopener"><span class="g-mark">G</span><span>Add as a preferred<br>source on Google</span></a>
   </div>`;
  const winter=[["Meta Muse","muse.ai"],["OpenAI","openai.com"],["Google Gemini","gemini.google.com"],["GitHub","github.com"],["NVIDIA","nvidia.com"],["Cloudflare","cloudflare.com"],["Vercel","vercel.com"],["Supabase","supabase.com"],["Canva","canva.com"],["ElevenLabs","elevenlabs.io"],["Hugging Face","huggingface.co"],["Stripe","stripe.com"],["AWS","aws.amazon.com"],["Azure","azure.microsoft.com"],["DeepL","deepl.com"],["Trello","trello.com"],["Jotform","jotform.com"],["Unity","unity.com"],["Figma","figma.com"],["Notion","notion.com"]];
  document.getElementById("footer").innerHTML=`<div class="footer-in">
   <p class="reader-note">FreeAtlas is reader-supported. Some links may earn us a commission when you buy through them, at no extra cost to you.</p>
-  <a class="aff-link" href="#/affiliate">Read our Affiliate Disclosure →</a>
+  <a class="aff-link" href="#/affiliate">Read our Affiliate Disclosure ${ico("arrow","ico-sm")}</a>
   <div class="footer-label">TOP WINTER DEALS</div>
   <div class="chip-cloud">${winter.map(([w,dom])=>`<a class="chip-with-logo" href="#/search/${encodeURIComponent(w.replace("Meta ",""))}">${brandLogo(dom,w)}${w}</a>`).join("")}</div>
   <p class="footer-tag">The ultimate collection of free digital services, developer tools, and exclusive deals.</p>
@@ -521,7 +571,7 @@ function buildChrome(){
    <a href="#/contact">Contact</a><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a>
    <a href="#/editorial">Editorial Policy</a><a href="#/affiliate">Affiliate Disclaimer</a>
   </nav>
-  <div class="footer-social"><a href="#/about" aria-label="X">𝕏</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">✉</a></div>
+  <div class="footer-social"><a href="#/about" aria-label="X">${ico("xlogo","ico-lg")}</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">${ico("mail","ico-lg")}</a></div>
   <p class="trademark">All product names, logos, and trademarks belong to their respective owners. They appear on FreeAtlas only to identify the offers listed, and their use does not imply any affiliation, sponsorship, or endorsement unless clearly stated.</p>
   <p class="copyright">© 2026 FreeAtlas. · Logos provided by <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a><br>Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
  </div>`;
@@ -540,7 +590,7 @@ function buildChrome(){
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();tq.focus();}});
 }
 function sectionHead(ico,title,tag,showHref,showLabel){
- return `<div class="section-head"><span class="s-ico">${ico}</span><h2>${title}</h2>${tag?`<span class="tag-new2">${tag}</span>`:""}${showHref?`<a class="show-all" href="${showHref}">${showLabel||"Show all"} →</a>`:""}</div>`;
+ return `<div class="section-head"><span class="s-ico">${ico}</span><h2>${title}</h2>${tag?`<span class="tag-new2">${tag}</span>`:""}${showHref?`<a class="show-all" href="${showHref}">${showLabel||"Show all"} ${ico("arrow","ico-sm")}</a>`:""}</div>`;
 }
 function naRow(d,limited){
  return `<a class="na-row" href="#/deal/${d.id}">${logo(d)}
@@ -551,7 +601,7 @@ function rvRow(d){
  return `<a class="rv-row" href="#/deal/${d.id}">
   <span class="rv-logo">${logo(d)}<span class="more-deals">+${d.more} Deal${d.more===1?"":"s"}</span></span>
   <span class="rv-main">
-   <span class="rv-meta"><span class="rv-brand">${esc(d.name)}</span><span>#${esc(d.cat)}</span><span>👁 ${d.views}</span><span>✓ ${d.clicks} clicks</span><span>◷ ${d.dateLabel}</span>${d.trend?'<span class="rv-expires">◷ Limited time</span>':""}</span>
+   <span class="rv-meta"><span class="rv-brand">${esc(d.name)}</span><span>#${esc(d.cat)}</span><span class="rv-m">${ico("eye","ico-sm")} ${d.views}</span><span class="rv-m">${ico("check","ico-sm")} ${d.clicks} clicks</span><span class="rv-m">${ico("clock","ico-sm")} ${d.dateLabel}</span>${d.trend?'<span class="rv-expires">'+ico("timer","ico-sm")+' Limited time</span>':""}</span>
    <span class="rv-title" style="display:block">${esc(d.title)}</span>
    <span class="rv-desc" style="display:-webkit-box">${esc(d.desc)}</span>
   </span>
@@ -592,57 +642,57 @@ function home(){
   </section>
   <section class="sponsored">
    <div class="sp-head">${logo(muse)}<span class="sp-brand">Muse</span><span class="sp-cat">AI ASSISTANT</span></div>
-   <div class="sp-label">FEATURED ⓘ</div>
+   <div class="sp-label">FEATURED ${ico("info","ico-sm")}</div>
    <div class="sp-pills"><span class="pill-dark">1 BILLION TOKENS</span><span class="pill-light">Redeem within 48 hours</span><span class="pill-light">No credit card</span></div>
    <div class="sp-title">Muse — Your Personal AI Agent, With a Referral Bonus for Both Sides</div>
    <p class="sp-desc">Join Muse with the code below and both you and the referrer earn 1 billion Muse tokens when you redeem within 48 hours of joining, up to a 31 billion total cap.</p>
    <div class="sp-actions">
-    <button class="code-pill" id="sp-copy">CODE <b>OL4PTC</b> ⧉</button>
-    <a class="claim-pill" href="https://muse.ai/join" target="_blank" rel="noopener">Claim 1B Tokens →</a>
+    <button class="code-pill" id="sp-copy">CODE <b>OL4PTC</b> ${ico("copy","ico-sm")}</button>
+    <a class="claim-pill" href="https://muse.ai/join" target="_blank" rel="noopener">Claim 1B Tokens ${ico("arrow","ico-sm")}</a>
    </div>
   </section>
   <section class="section">
-   ${sectionHead("☆","New Arrivals","NEW","#/new","Show all")}
+   ${sectionHead(ico("star"),"New Arrivals","NEW","#/new","Show all")}
    <div class="na-grid">${arrivals.map((d,i)=>naRow(d,i===0)).join("")}</div>
   </section>
   <section class="section">
-   ${sectionHead("((•))","Deal Radar","NEW","#/radar","Show all")}
+   ${sectionHead(ico("radar"),"Deal Radar","NEW","#/radar","Show all")}
    ${radar.map(d=>`<a class="radar-row" href="#/deal/${d.id}">${logo(d,"xs")}
      <span class="radar-main"><span class="radar-title"><b>${esc(d.name)}:</b> ${esc(d.title)}</span>
      <span class="radar-meta" style="display:block">${d.endsOn?"Ends "+esc(d.endsOn):"Ending soon"} · ${esc(d.cat)} · ${d.dateLabel}</span></span>
      <span class="radar-offer">${esc(d.offer)}</span></a>`).join("")}
   </section>
   <section class="section">
-   ${sectionHead("◎","Deals in spotlight","","#/brands","Show all")}
+   ${sectionHead(ico("target"),"Deals in spotlight","","#/brands","Show all")}
    <div class="spot-grid">${spotlight.map(d=>`<a class="spot-pill" href="#/deal/${d.id}">${logo(d,"sm")}${esc(d.name)}</a>`).join("")}</div>
   </section>
   <section class="section">
-   ${sectionHead("↗","Trending Deals","HOT","#/trending","Show all")}
+   ${sectionHead(ico("flame"),"Trending Deals","HOT","#/trending","Show all")}
    <div class="trend-row">${trending.map((d,i)=>`<a class="trend-card ${pastels[i%4]}" href="#/deal/${d.id}">
-     ${i===0?'<span class="editors-pick">◆ Editor\'s Pick</span>':""}
+     ${i===0?'<span class="editors-pick">'+ico("star","ico-xs")+" Editor's Pick</span>":""}
      <span class="trend-top">${logo(d,"xs")}<span class="trend-offer">${esc(d.offer)}</span></span>
      <span class="trend-limited">Limited time</span>
      <span class="trend-brand">${esc(d.name)}</span>
      <span class="trend-title">${esc(d.title)}</span>
-     <span class="trend-foot"><span>↗ Popular this week</span>
-     <span class="row"><span>✓ ${d.clicks} clicks</span><span>#${esc(d.cat)}</span></span></span>
+     <span class="trend-foot"><span class="rv-m">${ico("trend","ico-sm")} Popular this week</span>
+     <span class="row"><span class="rv-m">${ico("check","ico-sm")} ${d.clicks} clicks</span><span>#${esc(d.cat)}</span></span></span>
     </a>`).join("")}</div>
-   <div style="text-align:right;margin-top:14px"><a class="more-pill" href="#/trending">+${Math.max(0,DEALS.filter(d=>d.trend).length-4)} more →</a></div>
+   <div style="text-align:right;margin-top:14px"><a class="more-pill" href="#/trending">+${Math.max(0,DEALS.filter(d=>d.trend).length-4)} more ${ico("arrow","ico-sm")}</a></div>
   </section>
   <section class="section" id="recently-verified">
-   ${sectionHead("◷","Recently Verified","","","")}
+   ${sectionHead(ico("clock"),"Recently Verified","","","")}
    <div class="rv-filters">
     ${[["latest","Latest"],["updated","Recently Updated"],["popular","Most Popular"],["clicked","Most Clicked"]].map(([k,l])=>`<button class="rv-pill ${state.rvSort===k?"active":""}" data-rv="${k}">${l}</button>`).join("")}
    </div>
    ${rvPageItems.length?rvPageItems.map(rvRow).join(""):'<div class="empty">No deals match yet. Try another keyword — or <a href="#/submit">submit this deal</a>.</div>'}
    ${pages>1?`<div class="pagination">
-     <button class="page-btn" data-page="prev" ${state.rvPage===1?"disabled":""} aria-label="Previous page">←</button>
+     <button class="page-btn" data-page="prev" ${state.rvPage===1?"disabled":""} aria-label="Previous page">${ico("chevL")}</button>
      ${pageBtns.map(p=>p==="…"?'<span class="page-ellipsis">…</span>':`<button class="page-btn ${p===state.rvPage?"active":""}" data-page="${p}">${p}</button>`).join("")}
-     <button class="page-btn" data-page="next" ${state.rvPage===pages?"disabled":""} aria-label="Next page">→</button>
+     <button class="page-btn" data-page="next" ${state.rvPage===pages?"disabled":""} aria-label="Next page">${ico("chevR")}</button>
     </div>`:""}
   </section>
   <section class="stay">
-   <h3>✉ STAY UPDATED</h3>
+   <h3>${ico("mail")} STAY UPDATED</h3>
    <p>Get exclusive student offers and digital deals straight to your inbox.</p>
    <form id="stay-form"><input type="email" required placeholder="Enter your email..." aria-label="Email for deals newsletter">
    <button type="submit">Subscribe</button><div id="stay-out"></div></form>
@@ -660,7 +710,7 @@ function home(){
    const email=e.target.querySelector("input").value.trim();
    const all=JSON.parse(localStorage.getItem("freeatlas_newsletter")||"[]");all.push({email,at:new Date().toISOString()});
    localStorage.setItem("freeatlas_newsletter",JSON.stringify(all));
-   document.getElementById("stay-out").innerHTML='<div class="success">You are on the list ✓ Fresh deals will land in your inbox.</div>';e.target.reset();});
+   document.getElementById("stay-out").innerHTML='<div class="success">You are on the list Fresh deals will land in your inbox.</div>';e.target.reset();});
 }
 function listPage(title,filter,shown){
  state.filter=filter;state.rvPage=1;
@@ -670,9 +720,9 @@ function listPage(title,filter,shown){
   <section class="hero"><h1>${esc(title)}</h1>
   <p class="hero-sub">${list.length.toLocaleString()} verified deal${list.length===1?"":"s"}, updated daily.</p>
   <span class="updated-pill">Last updated today</span></section>
-  <section class="section">${sectionHead("◷","Recently Verified","","","")}
-  ${list.length?list.slice(0,limit).map(rvRow).join(""):'<div class="empty">No deals here yet. <a href="#/submit">Submit one →</a></div>'}
-  ${list.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="list-more">Show more (${(list.length-limit).toLocaleString()} remaining) →</button></div>`:""}
+  <section class="section">${sectionHead(ico("clock"),"Recently Verified","","","")}
+  ${list.length?list.slice(0,limit).map(rvRow).join(""):'<div class="empty">No deals here yet. <a href="#/submit">Submit one ${ico("arrow","ico-sm")}</a></div>'}
+  ${list.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="list-more">Show more (${(list.length-limit).toLocaleString()} remaining) ${ico("arrow","ico-sm")}</button></div>`:""}
   </section></div>`;
  const more=document.getElementById("list-more");
  if(more)more.addEventListener("click",()=>listPage(title,filter,limit+96));
@@ -680,7 +730,7 @@ function listPage(title,filter,shown){
 }
 function dealPage(id){
  const d=DEALS.find(x=>x.id===id);
- if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/">Browse all deals →</a></p></div>';return;}
+ if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/">Browse all deals ${ico("arrow","ico-sm")}</a></p></div>';return;}
  const related=DEALS.filter(x=>x.cat===d.cat&&x.id!==d.id).slice(0,4);
  const isMuse=d.id==="muse-ai";
  app.innerHTML=`<div class="wrap page-body">
@@ -688,7 +738,7 @@ function dealPage(id){
   <div class="deal-layout"><div class="deal-main">
    <div class="deal-title-row">${logo(d,"lg")}
     <div><h1>${esc(d.title)}</h1>
-    <div class="byline">by <b>@freeatlas</b> · Updated ${d.updated} · 👁 ${d.views} views · ${esc(d.cat)} · <span class="meta-dot">● Active</span>${d.trend?' · <span class="tag tag-hot">Trending</span>':""}</div></div></div>
+    <div class="byline">by <b>@freeatlas</b> · Updated ${d.updated} · ${ico("eye","ico-sm")} ${d.views} views · ${esc(d.cat)} · <span class="meta-dot"><span class="dot"></span> Active</span>${d.trend?' · <span class="tag tag-hot">Trending</span>':""}</div></div></div>
    <div class="fact-grid">
     <div><span>Deal type</span><b>${esc(d.cat)}</b></div>
     <div><span>Eligibility</span><b>${isMuse?"New users · 18+":esc(d.eligibility||"See official terms")}</b></div>
@@ -702,8 +752,8 @@ function dealPage(id){
     <div class="deal-block-head"><span class="deal-label">${deal.label.toUpperCase()}</span>${deal.active?'<span class="tag tag-active">Active</span>':""}<h2>${esc(deal.title)}</h2></div>
     <p>${esc(deal.body)}</p>
     ${deal.pinnedCodes?`<div class="code-list">${deal.pinnedCodes.map((c,i)=>`<div class="code-row">
-      <div class="code-info"><span class="code-val">${c}</span><span class="code-note">★ Featured code ${i+1} · Community shared code. 1 billion Muse tokens for the new user and referrer when redeemed within 48 hours of joining.</span></div>
-      <button class="btn btn-dark btn-sm copy-btn" data-code="${c}">Copy</button></div>`).join("")}</div>
+      <div class="code-info"><span class="code-val">${c}</span><span class="code-note">${ico("star","ico-sm")} Featured code ${i+1} · Community shared code. 1 billion Muse tokens for the new user and referrer when redeemed within 48 hours of joining.</span></div>
+      <button class="btn btn-dark btn-sm copy-btn" data-code="${c}">${ico("copy","ico-sm")} Copy</button></div>`).join("")}</div>
     <p class="fineprint">Codes are verified before listing and rotated when their uses complete. If a code stops working, try the next one — and share your own code from the feedback form below.</p>`:""}
     <h3>How to claim</h3>
     <ol class="steps">${deal.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
@@ -731,13 +781,13 @@ function dealPage(id){
   </div>
   <aside class="deal-side">
    <div class="side-card">${logo(d,"lg")}
-    <h3>${esc(d.name)}</h3><p>${esc(d.cat)} · 👁 ${d.views} views</p>
-    <a class="btn btn-primary btn-block" href="${d.claim}" target="_blank" rel="noopener">Claim Deal ↗</a>
+    <h3>${esc(d.name)}</h3><p>${esc(d.cat)} · ${ico("eye","ico-sm")} ${d.views} views</p>
+    <a class="btn btn-primary btn-block" href="${d.claim}" target="_blank" rel="noopener">Claim Deal ${ico("ext","ico-sm")}</a>
     <a class="btn btn-ghost btn-block" href="${d.site}" target="_blank" rel="noopener">Official site</a>
     <p class="fineprint">Always confirm the offer on the official site before claiming.</p></div>
    <div class="side-card"><h3>Share your code</h3><p>Have a working code for ${esc(d.name)}? Share it below and we may feature it on this page.</p><a class="btn btn-ghost btn-block" href="#/submit">Submit a Deal</a></div>
   </aside></div>
-  ${related.length?`<section class="section">${sectionHead("◎","More in "+esc(d.cat),"","","")}<div class="na-grid">${related.map((x,i)=>naRow(x,i===0)).join("")}</div></section>`:""}
+  ${related.length?`<section class="section">${sectionHead(ico("target"),"More in "+esc(d.cat),"","","")}<div class="na-grid">${related.map((x,i)=>naRow(x,i===0)).join("")}</div></section>`:""}
  </div>`;
  document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.code,b)));
  document.getElementById("fb").addEventListener("submit",e=>{e.preventDefault();
@@ -793,7 +843,7 @@ function brandsPage(shown){
  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Browse Brands</h1>
  <p class="lead">Every brand with a live deal on FreeAtlas — ${DEALS.length.toLocaleString()} deals across ${brands.length.toLocaleString()} brands.</p>
  <section class="section"><div class="spot-grid">${brands.slice(0,limit).map(d=>`<a class="spot-pill" href="#/deal/${d.id}">${logo(d,"sm")}${esc(d.name)}</a>`).join("")}</div>
- ${brands.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="brands-more">Show more brands (${(brands.length-limit).toLocaleString()} remaining) →</button></div>`:""}
+ ${brands.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="brands-more">Show more brands (${(brands.length-limit).toLocaleString()} remaining) ${ico("arrow","ico-sm")}</button></div>`:""}
  </section></div>`;
  const more=document.getElementById("brands-more");
  if(more)more.addEventListener("click",()=>brandsPage(limit+480));
@@ -843,7 +893,7 @@ function track(deal,event){fetch(API+"/track",{method:"POST",headers:{"Content-T
 fetch(API+"/stats").then(r=>r.json()).then(j=>{API_OK=!!j.ok;COUNTERS=j.counters||{};}).catch(()=>{API_OK=false;});
 /* dark mode */
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("freeatlas_theme",t);
-  document.querySelectorAll(".moon").forEach(m=>m.textContent=t==="dark"?"☀":"☾");}
+  document.querySelectorAll(".moon").forEach(m=>m.innerHTML=ico(t==="dark"?"sun":"moon"));}
 applyTheme(localStorage.getItem("freeatlas_theme")||"light");
 document.addEventListener("click",e=>{if(e.target.closest(".moon"))applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");});
 /* bookmarks */
@@ -853,7 +903,7 @@ function toggleSave(id){const set=savedSet();set.has(id)?set.delete(id):set.add(
 /* Ctrl+K overlay */
 const ck=document.createElement("div");ck.id="ctrlk";ck.innerHTML=`<div class="ck-box">
  <input id="ck-q" type="text" placeholder="Search ${DEALS.length} deals, brands, categories..." aria-label="Search deals">
- <div id="ck-results"></div><div class="ck-hint">↑↓ navigate · Enter open · Esc close</div></div>`;
+ <div id="ck-results"></div><div class="ck-hint">Arrow keys navigate · Enter open · Esc close</div></div>`;
 document.body.appendChild(ck);
 let ckIdx=0;
 function ckRender(q){
@@ -884,7 +934,7 @@ document.addEventListener("submit",async e=>{
     if(id==="stay-form"){
       const email=form.querySelector("input").value.trim();
       const r=await apiPost("/newsletter",{email});
-      document.getElementById("stay-out").innerHTML=`<div class="success">${r.already?"You are already on the list ✓":"You are on the list ✓ Fresh deals will land in your inbox."}</div>`;
+      document.getElementById("stay-out").innerHTML=`<div class="success">${r.already?"You are already on the list":"You are on the list. Fresh deals will land in your inbox."}</div>`;
     }else if(id==="fb"){
       const deal=(location.hash.split("/")[2]||"");
       await apiPost("/feedback",{deal,type:document.getElementById("fb-type").value,
@@ -916,18 +966,18 @@ dealPage=function(id){
   const side=document.querySelector(".deal-side");
   if(side){
     const card=document.createElement("div");card.className="side-card";
-    card.innerHTML=`<h3>Share &amp; save</h3>
-     <button class="btn btn-ghost btn-block" id="btn-save">${savedSet().has(id)?"🔖 Saved — tap to remove":"🔖 Save this deal"}</button>
+    card.innerHTML=`<h3>${ico("share","ico-sm")} Share &amp; save</h3>
+     <button class="btn btn-ghost btn-block" id="btn-save">${ico("bookmark","ico-sm")} ${savedSet().has(id)?"Saved — tap to remove":"Save this deal"}</button>
      <div class="share-row">
       <a target="_blank" rel="noopener" href="https://wa.me/?text=${text}%20${url}">WhatsApp</a>
       <a target="_blank" rel="noopener" href="https://t.me/share/url?url=${url}&text=${text}">Telegram</a>
       <a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${text}&url=${url}">X</a>
-      <button id="btn-share-copy">Copy link</button>
+      <button id="btn-share-copy">${ico("copy","ico-sm")} Copy link</button>
      </div>
      <p class="fineprint" id="live-counts">Live counters loading…</p>`;
     side.appendChild(card);
     document.getElementById("btn-save").addEventListener("click",e=>{
-      const on=toggleSave(id);e.currentTarget.textContent=on?"🔖 Saved — tap to remove":"🔖 Save this deal";
+      const on=toggleSave(id);e.currentTarget.innerHTML=ico("bookmark","ico-sm")+" "+(on?"Saved — tap to remove":"Save this deal");
       toast(on?"Deal saved":"Removed from saved");});
     document.getElementById("btn-share-copy").addEventListener("click",e=>_copyText(decodeURIComponent(url),e.currentTarget));
     fetch(API+"/stats").then(r=>r.json()).then(j=>{
@@ -961,8 +1011,8 @@ function blogPage(slug){
   app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Blog</h1>
    <p class="lead">Guides to claiming free deals before they expire.</p>
    ${POSTS.map(post=>`<a class="rv-row" href="#/blog/${post.slug}"><span class="rv-main">
-     <span class="rv-meta"><span class="rv-brand">FreeAtlas</span><span>◷ ${post.date}</span></span>
-     <span class="rv-title" style="display:block">${post.t}</span></span><span class="rv-offer">Read →</span></a>`).join("")}</div>`;
+     <span class="rv-meta"><span class="rv-brand">FreeAtlas</span><span class="rv-m">${ico("clock","ico-sm")} ${post.date}</span></span>
+     <span class="rv-title" style="display:block">${post.t}</span></span><span class="rv-offer">Read ${ico("arrow","ico-sm")}</span></a>`).join("")}</div>`;
   window.scrollTo(0,0);
 }
 function savedPage(){
@@ -970,7 +1020,7 @@ function savedPage(){
   app.innerHTML=`<div class="wrap page-body"><section class="hero"><h1>Saved Deals</h1>
    <p class="hero-sub">${list.length?list.length+" deal(s) saved on this device.":"Nothing saved yet — open any deal and tap Save."}</p>
    <span class="updated-pill">Stored on your device</span></section>
-   <section class="section">${list.map(rvRow).join("")||'<div class="empty">Browse <a href="#/">all deals →</a></div>'}</section></div>`;
+   <section class="section">${list.map(rvRow).join("")||'<div class="empty">Browse <a href="#/">all deals ${ico("arrow","ico-sm")}</a></div>'}</section></div>`;
   window.scrollTo(0,0);
 }
 function adminPage(){
@@ -997,7 +1047,7 @@ function adminPage(){
        <h2 class="admin-h">Submissions (${j.submissions.length})</h2>${j.submissions.map(it=>row("submission",it)).join("")||"<p>None yet.</p>"}
        <h2 class="admin-h">Feedback (${j.feedback.length})</h2>${j.feedback.map(it=>row("feedback",it)).join("")||"<p>None yet.</p>"}
        <h2 class="admin-h">Newsletter (${j.newsletter.length})</h2>${j.newsletter.map(it=>row("newsletter",it)).join("")||"<p>None yet.</p>"}`;
-      out.innerHTML='<div class="success">Dashboard loaded ✓</div>';
+      out.innerHTML='<div class="success">Dashboard loaded</div>';
       document.querySelectorAll("[data-admin]").forEach(b=>b.addEventListener("click",async()=>{
         const [kind,id,status]=b.dataset.admin.split("|");
         await fetch(API+"/admin/status",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Token":token},

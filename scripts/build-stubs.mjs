@@ -35,7 +35,7 @@ const BASE = "https://freeatlas.vercel.app";
 const TODAY = "2026-12-16";
 
 const page = d => {
-  const url = `${BASE}/resources/${d.id}/`;
+  const url = `${BASE}/resources/${d.id}`;
   const codes = (d.deals || []).flatMap(x => x.pinnedCodes || []);
   const deal = (d.deals || [])[0] || {};
   const related = SLUGS.filter(s => s !== d.id).slice(0, 6)
@@ -83,7 +83,7 @@ ol{padding-left:22px}li{margin:6px 0;color:#1e293b}
 </head>
 <body>
 <div class="wrap">
-<nav><a href="/">FreeAtlas</a> › <a href="/resources/">Resources</a> › ${esc(d.name)}</nav>
+<nav><a href="/">FreeAtlas</a> › <a href="/resources">Resources</a> › ${esc(d.name)}</nav>
 <div class="card">
 <span class="offer">${esc(d.offer)}</span>
 <h1>${esc(d.title)}</h1>
@@ -100,7 +100,7 @@ ${(deal.steps || []).length ? `<h2>How to claim</h2><ol>${deal.steps.map(s => `<
 <p class="fine">Verified by FreeAtlas and updated daily. Always confirm eligibility, limits and regional availability on the official site before claiming. All product names and trademarks belong to their respective owners.</p>
 </div>
 <h2>More top deals</h2>
-<p class="rel">${related.map(r => `<a href="/resources/${r.id}/">${esc(r.name)}</a>`).join("")}</p>
+<p class="rel">${related.map(r => `<a href="/resources/${r.id}">${esc(r.name)}</a>`).join("")}</p>
 <p class="fine"><a href="/">Browse all 3,285 deals on FreeAtlas</a> · <a href="/#/blog">Blog</a> · <a href="/#/brands">Browse Brands</a></p>
 </div>
 </body>
@@ -124,10 +124,10 @@ writeFileSync(join(ROOT, "resources", "index.html"), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Top Free Deals &amp; Referral Codes | FreeAtlas Resources</title>
 <meta name="description" content="The top verified free deals, startup credits and referral codes on FreeAtlas, each with claim steps and official links.">
-<link rel="canonical" href="${BASE}/resources/">
+<link rel="canonical" href="${BASE}/resources">
 <meta property="og:title" content="Top Free Deals | FreeAtlas Resources">
 <meta property="og:description" content="Verified free deals, startup credits and referral codes for builders.">
-<meta property="og:type" content="website"><meta property="og:url" content="${BASE}/resources/">
+<meta property="og:type" content="website"><meta property="og:url" content="${BASE}/resources">
 <meta property="og:image" content="${BASE}/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${BASE}/og.png">
 <link rel="icon" href="/icon-192.png">
@@ -136,7 +136,7 @@ writeFileSync(join(ROOT, "resources", "index.html"), `<!DOCTYPE html>
 <p><a href="/">FreeAtlas</a> › Resources</p>
 <h1>Top free deals &amp; referral codes</h1>
 <p>Hand-verified offers with claim steps. The full catalogue of 3,285 deals lives on the <a href="/">FreeAtlas home page</a>.</p>
-${items.map(d => `<a class="row" href="/resources/${d.id}/"><b>${esc(d.title)}</b><span>${esc(d.offer)}</span></a>`).join("\n")}
+${items.map(d => `<a class="row" href="/resources/${d.id}"><b>${esc(d.title)}</b><span>${esc(d.offer)}</span></a>`).join("\n")}
 </div></body></html>
 `);
 
@@ -146,8 +146,8 @@ const mainRoutes = ["", "#/latest", "#/radar", "#/student", "#/startup", "#/bran
   "#/business", "#/contact", "#/terms", "#/privacy", "#/editorial", "#/affiliate"];
 const urls = [
   ...mainRoutes.map(r => ({ loc: BASE + "/" + r, freq: "daily" })),
-  { loc: BASE + "/resources/", freq: "weekly" },
-  ...items.map(d => ({ loc: `${BASE}/resources/${d.id}/`, freq: "weekly" })),
+  { loc: BASE + "/resources", freq: "weekly" },
+  ...items.map(d => ({ loc: `${BASE}/resources/${d.id}`, freq: "weekly" })),
 ];
 writeFileSync(join(ROOT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

@@ -257,7 +257,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
 async function copyText(txt,btn){try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
  if(btn){const o=btn.innerHTML;btn.innerHTML="Copied ✓";setTimeout(()=>btn.innerHTML=o,2200);}toast("Code "+txt+" copied");}
-const logo=(d,cls)=>`<span class="logo-tile ${cls||""}" style="background:${d.color}">${d.letter}</span>`;
+/* ---- Logo.dev integration (publishable key, client-side safe) ----
+   Real brand logos everywhere; fallback: Logo.dev -> Google favicon -> initial tile. */
+const LOGO_DEV_PK="pk_WsfiLT2CTG29Psnbbjmz_w";
+const DOMAINS={"muse-ai":"muse.ai","github":"github.com","vercel":"vercel.com","cloudflare":"cloudflare.com","supabase":"supabase.com","nvidia-build":"nvidia.com","sentry":"sentry.io","huggingface":"huggingface.co","notion":"notion.com","figma":"figma.com","canva":"canva.com","render":"render.com","railway":"railway.app","mongodb":"mongodb.com","postman":"postman.com","stripe-atlas":"stripe.com","google-cloud":"cloud.google.com","microsoft-azure":"azure.microsoft.com","aws":"aws.amazon.com","openai":"openai.com","gemini":"gemini.google.com","deepl":"deepl.com","jotform":"jotform.com","trello":"trello.com","elevenlabs":"elevenlabs.io","unity":"unity.com","perplexity":"perplexity.ai","claude":"claude.ai","groq":"groq.com","replicate":"replicate.com","together":"together.ai","mistral":"mistral.ai","runway":"runwayml.com","leonardo":"leonardo.ai","gamma":"gamma.app","notion-calendar":"notion.com","todoist":"todoist.com","obsidian":"obsidian.md","digitalocean":"digitalocean.com","netlify":"netlify.com","flyio":"fly.io","turso":"turso.tech","neon":"neon.tech","upstash":"upstash.com","resend":"resend.com","clerk":"clerk.com","linear":"linear.app","miro":"miro.com","framer":"framer.com","webflow":"webflow.com","spotify":"spotify.com","youtube":"youtube.com","discord":"discord.com","twitch":"twitch.tv","hubspot":"hubspot.com","mailchimp":"mailchimp.com","buffer":"buffer.com","coursera":"coursera.org","khan":"khanacademy.org","duolingo":"duolingo.com","grammarly":"grammarly.com","bitwarden":"bitwarden.com","proton":"proton.me","canva-edu":"canva.com","figma-edu":"figma.com","jetbrains":"jetbrains.com","digitalocean-hatch":"digitalocean.com","mongodb-startups":"mongodb.com","cloudflare-startups":"cloudflare.com"};
+DEALS.forEach(d=>{d.domain=DOMAINS[d.id]||"";});
+const logoUrl=(domain,size)=>"https://img.logo.dev/"+domain+"?token="+LOGO_DEV_PK+"&size="+size+"&format=png&fallback=404";
+window.logoFallback=function(img){
+ if(img.dataset.stage==="1"){img.dataset.stage="2";img.src="https://www.google.com/s2/favicons?domain="+img.dataset.domain+"&sz=128";}
+ else{img.remove();}
+};
+const logo=(d,cls)=>{
+ const size=cls==="lg"?256:(cls==="xs"||cls==="sm")?64:128;
+ const img=d.domain?`<img src="${logoUrl(d.domain,size)}" data-domain="${d.domain}" data-stage="1" alt="${esc(d.name)} logo" loading="lazy" decoding="async" onerror="logoFallback(this)">`:"";
+ return `<span class="logo-tile ${cls||""}" style="background:${d.color}">${d.letter}${img}</span>`;
+};
+const brandLogo=(domain,name)=>`<img class="chip-logo" src="${logoUrl(domain,64)}" data-domain="${domain}" data-stage="1" alt="${esc(name)} logo" loading="lazy" decoding="async" onerror="logoFallback(this)">`;
 let state={q:"",filter:null,rvSort:"latest",rvPage:1};
 const RV_PER=8;
 function matches(d){
@@ -301,12 +316,12 @@ function buildChrome(){
    <a class="nav-submit" href="#/submit"><span>⊕</span>Submit Deal</a>
    <a class="pref-card" href="https://www.google.com/preferences/source?q=freeatlas.vercel.app" target="_blank" rel="noopener"><span class="g-mark">G</span><span>Add as a preferred<br>source on Google</span></a>
   </div>`;
- const winter=["Meta Muse","OpenAI","Google Gemini","GitHub","NVIDIA","Cloudflare","Vercel","Supabase","Canva","ElevenLabs","Hugging Face","Stripe","AWS","Azure","DeepL","Trello","Jotform","Unity","Figma","Notion"];
+ const winter=[["Meta Muse","muse.ai"],["OpenAI","openai.com"],["Google Gemini","gemini.google.com"],["GitHub","github.com"],["NVIDIA","nvidia.com"],["Cloudflare","cloudflare.com"],["Vercel","vercel.com"],["Supabase","supabase.com"],["Canva","canva.com"],["ElevenLabs","elevenlabs.io"],["Hugging Face","huggingface.co"],["Stripe","stripe.com"],["AWS","aws.amazon.com"],["Azure","azure.microsoft.com"],["DeepL","deepl.com"],["Trello","trello.com"],["Jotform","jotform.com"],["Unity","unity.com"],["Figma","figma.com"],["Notion","notion.com"]];
  document.getElementById("footer").innerHTML=`<div class="footer-in">
   <p class="reader-note">FreeAtlas is reader-supported. Some links may earn us a commission when you buy through them, at no extra cost to you.</p>
   <a class="aff-link" href="#/affiliate">Read our Affiliate Disclosure →</a>
   <div class="footer-label">TOP WINTER DEALS</div>
-  <div class="chip-cloud">${winter.map(w=>`<a href="#/search/${encodeURIComponent(w.replace("Meta ",""))}">${w}</a>`).join("")}</div>
+  <div class="chip-cloud">${winter.map(([w,dom])=>`<a class="chip-with-logo" href="#/search/${encodeURIComponent(w.replace("Meta ",""))}">${brandLogo(dom,w)}${w}</a>`).join("")}</div>
   <p class="footer-tag">The ultimate collection of free digital services, developer tools, and exclusive deals.</p>
   <nav class="footer-links">
    <a href="#/radar">Deal Radar</a><a href="#/blog">Blog</a><a href="#/mission">Mission</a><a href="#/business">Business</a>
@@ -315,7 +330,7 @@ function buildChrome(){
   </nav>
   <div class="footer-social"><a href="#/about" aria-label="X">𝕏</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">✉</a></div>
   <p class="trademark">All product names, logos, and trademarks belong to their respective owners. They appear on FreeAtlas only to identify the offers listed, and their use does not imply any affiliation, sponsorship, or endorsement unless clearly stated.</p>
-  <p class="copyright">© 2026 FreeAtlas.</p>
+  <p class="copyright">© 2026 FreeAtlas. · Logos provided by <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a></p>
  </div>`;
  const overlay=document.getElementById("overlay");
  const closeAll=()=>{document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));overlay.classList.remove("show");};

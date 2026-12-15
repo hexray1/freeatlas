@@ -333,3 +333,85 @@ html[data-theme="dark"] .brand-row .moon .ico{color:#cbd5e1}
 .btn .ico{color:currentColor}
 .share-row a,.share-row button{display:inline-flex;align-items:center;gap:6px}
 .side-card h3{display:flex;align-items:center;gap:8px}
+
+/* ===== design compare polish v9 (Resourify audit 16 Dec) ===== */
+::selection{background:#dbeafe;color:#0b1220}
+html{scrollbar-width:thin;scrollbar-color:#c4d0e0 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c4d0e0;border-radius:8px;border:2px solid #fff}
+::-webkit-scrollbar-track{background:transparent}
+a,button,.side-item,.spot-pill,.trend-card,.cat-card,.chip-cloud a,.rv-pill,.page-btn,.icon-btn,.nav-item{transition:background-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:active,.btn:active,.claim-pill:active,.page-btn:active,.rv-pill:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.sidebar{width:234px;padding:20px 14px}
+.shell{margin-left:234px}
+.wrap,.footer-in{max-width:1120px}
+.side-item{padding:8px;border-radius:9px;font-size:14.5px}
+.side-item:hover .s-ico .ico{color:var(--ink2)}
+.topbar{padding:11px 26px;box-shadow:0 1px 0 rgba(11,18,32,.02)}
+.top-search{border-radius:999px;padding:7px 8px 7px 14px;background:#f4f7fb}
+.top-search:focus-within{box-shadow:0 0 0 3px rgba(37,99,235,.14);background:#fff}
+.hero{padding:34px 0 4px}
+.hero h1{font-size:35px}
+.hero-sub{font-size:16px;color:#64748b}
+.updated-pill{background:#eef2f7;font-size:13px;padding:6px 13px}
+body.catalogue-loading .updated-pill{background:linear-gradient(100deg,#eef2f7 40%,#e2eaf4 50%,#eef2f7 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.sponsored{border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:#f8fafc}
+.sp-brand{font-size:24px}
+.sp-title{font-size:20px}
+.code-pill,.claim-pill{padding:14px 20px}
+.code-pill:hover{background:#e2eaf4}
+.section{margin-top:42px}
+.section-head h2{font-size:18px;color:var(--ink)}
+.tag-new2{background:#eef2f7;border-radius:5px}
+.logo-tile{border-radius:8px;background:#f4f7fb}
+.logo-tile img{padding:2px;animation:imgIn .35s ease both}
+.logo-tile.lg{border-radius:12px}.logo-tile.lg img{padding:3px}
+.logo-tile.sm{border-radius:50%}.logo-tile.sm img{padding:2px}
+@keyframes imgIn{from{opacity:0}to{opacity:1}}
+.na-row{padding:15px 10px;border-radius:12px;margin:0 -10px}
+.na-row:hover,.radar-row:hover{background:#f8fafc}
+.radar-row{padding:13px 10px;border-radius:12px;margin:0 -10px}
+.spot-grid{display:flex;flex-wrap:wrap;gap:10px}
+.spot-pill{font-size:15px;font-weight:600;padding:7px 18px 7px 8px;background:#f4f7fb}
+.spot-pill:hover{background:#e8eef6;transform:translateY(-1px)}
+.trend-card{border-radius:16px}
+.trend-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(11,18,32,.10)}
+.rv-pill{background:#f4f7fb;font-size:14px;padding:9px 18px}
+.rv-pill:hover:not(.active){background:#e8eef6}
+.rv-row{border-bottom:none;padding:20px 10px;margin:0 -10px;border-radius:14px}
+.rv-row:hover{background:#f8fafc}
+.rv-logo{width:66px}
+.rv-logo .logo-tile{width:58px;height:58px;border-radius:8px}
+.rv-title{font-size:17.5px}
+.more-deals{background:#eef2f7}
+.page-btn{width:44px;height:44px;background:#f4f7fb}
+.page-btn:hover:not(.active):not(:disabled){background:#e8eef6}
+.stay{border:1px solid var(--line);border-radius:16px;background:#f8fafc}
+.stay input{border:1px solid var(--line)}
+.stay input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.chip-cloud a{background:#f4f7fb;padding:10px 20px;font-size:14.5px}
+.chip-cloud a:hover{background:#e8eef6;transform:translateY(-1px)}
+.drawer{width:min(80vw,348px)}
+.overlay{background:rgba(11,18,32,.5);backdrop-filter:blur(2px)}
+.drawer{transition:transform .32s cubic-bezier(.32,.72,.24,1)}
+.nav-item{border-radius:10px;padding:15px 10px}
+.nav-item:hover{background:#f4f7fb}
+.deal-block,.side-card,.form-card,.cat-card{border-radius:16px}
+.cat-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,18,32,.07)}
+.code-row{border-radius:14px}
+.code-row:hover{border-color:#d5dfea}
+.empty{border:1.5px dashed #d5dfea;border-radius:14px;padding:34px 22px;text-align:center;background:#f8fafc}
+.ck-box{border-radius:18px}
+#ctrlk{backdrop-filter:blur(3px)}
+.ck-item{cursor:pointer}
+html[data-theme="dark"] .sponsored,html[data-theme="dark"] .stay,html[data-theme="dark"] .empty{background:#101a2e}
+html[data-theme="dark"] .na-row:hover,html[data-theme="dark"] .radar-row:hover,html[data-theme="dark"] .rv-row:hover,html[data-theme="dark"] .nav-item:hover{background:#131f38}
+html[data-theme="dark"] .spot-pill,html[data-theme="dark"] .rv-pill,html[data-theme="dark"] .page-btn,html[data-theme="dark"] .chip-cloud a,html[data-theme="dark"] .top-search{background:#1b2436}
+html[data-theme="dark"] .deal-block,html[data-theme="dark"] .side-card,html[data-theme="dark"] .form-card,html[data-theme="dark"] .cat-card,html[data-theme="dark"] .fact-grid>div{background:#101a2e}
+html[data-theme="dark"] .logo-tile{background:#1b2436}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#33415e;border-color:#0b1120}
+@media(max-width:900px){.shell{margin-left:0}.hero h1{font-size:29px}.sponsored{padding:18px}.section{margin-top:34px}.rv-row{padding:17px 4px;margin:0 -4px}.na-row{margin:0 -4px;padding:14px 4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

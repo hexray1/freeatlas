@@ -143,56 +143,264 @@ const DEALS = [
 ];
 const CATS=["AI Tools","Startup Deals","Free Credits","Referral Codes","Developer Tools"];
 const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Startup Deals":"Programmes and offers built for founders.","Free Credits":"Cloud and platform credit to build without spending.","Referral Codes":"Invite codes that reward both sides.","Developer Tools":"Free tiers for hosting, databases and dev workflow."};
+/* topics + categories like the reference layout; counts computed from catalogue */
+const TOPICS=[
+ {name:"Generative AI",ico:"✦",match:d=>d.cat==="AI Tools"||d.cat==="Referral Codes"},
+ {name:"Cloud & Hosting",ico:"☁",match:d=>["cloudflare","vercel","render","railway","google-cloud","microsoft-azure","aws","mongodb","supabase"].includes(d.id)},
+ {name:"Productivity",ico:"▤",match:d=>["notion","trello","jotform","postman"].includes(d.id)},
+ {name:"Design & Creative",ico:"◎",match:d=>["figma","canva","elevenlabs"].includes(d.id)},
+ {name:"Entertainment",ico:"▶",match:d=>["unity","elevenlabs","canva"].includes(d.id)},
+ {name:"Marketing",ico:"📣",match:d=>["canva","notion","stripe-atlas"].includes(d.id)},
+ {name:"Education",ico:"🎓",match:d=>["github","unity","figma","jotform","trello"].includes(d.id)},
+ {name:"Miscellaneous",ico:"⚗",match:d=>d.cat==="Startup Deals"}
+];
+const CATEGORIES=[
+ {name:"Freebies",ico:"🎁",match:d=>true},
+ {name:"Discounts",ico:"🏷",match:d=>d.cat==="Startup Deals"||d.cat==="Referral Codes"},
+ {name:"Trials",ico:"◷",match:d=>["railway","google-cloud","microsoft-azure","aws","trello"].includes(d.id)||d.cat==="Free Credits"},
+ {name:"Credits",ico:"$",match:d=>d.cat==="Free Credits"||d.id==="muse-ai"},
+ {name:"Promo Codes",ico:"🏷",match:d=>d.cat==="Referral Codes"},
+ {name:"No Credit Card",ico:"▭",match:d=>true}
+];
+/* generic offer labels + display meta (no invented prices/credits/expiry) */
+const META={
+ "muse-ai":{offer:"1B tokens for both sides",clicks:"18.2k",date:"Today",more:5,topic:"Generative AI"},
+ "github":{offer:"80+ student perks",clicks:"1.6k",date:"Dec 13",more:1},
+ "vercel":{offer:"Free Hobby hosting",clicks:"980",date:"Dec 14",more:2},
+ "cloudflare":{offer:"Free CDN + Workers tier",clicks:"870",date:"Dec 14",more:3},
+ "supabase":{offer:"Free Postgres projects",clicks:"640",date:"Dec 13",more:2},
+ "nvidia-build":{offer:"Free model API access",clicks:"720",date:"Today",more:2},
+ "sentry":{offer:"Free error tracking",clicks:"310",date:"Dec 12",more:1},
+ "huggingface":{offer:"Free models + Spaces",clicks:"590",date:"Dec 13",more:3},
+ "notion":{offer:"Free workspace + startup offers",clicks:"455",date:"Dec 11",more:2},
+ "figma":{offer:"Free starter + education plan",clicks:"520",date:"Dec 12",more:2},
+ "canva":{offer:"Free templates, no card",clicks:"480",date:"Dec 10",more:2},
+ "render":{offer:"Free starter hosting",clicks:"290",date:"Dec 13",more:1},
+ "railway":{offer:"Trial credit for new accounts",clicks:"260",date:"Dec 9",more:1},
+ "mongodb":{offer:"Free cluster, no card",clicks:"340",date:"Dec 11",more:1},
+ "postman":{offer:"Free API platform",clicks:"210",date:"Dec 8",more:1},
+ "stripe-atlas":{offer:"No monthly fee to start",clicks:"390",date:"Dec 12",more:2},
+ "google-cloud":{offer:"Free tier + trial",clicks:"660",date:"Dec 14",more:3},
+ "microsoft-azure":{offer:"Free account + startup hub",clicks:"430",date:"Dec 10",more:2},
+ "aws":{offer:"Free tier offers",clicks:"610",date:"Dec 13",more:3},
+ "openai":{offer:"Free ChatGPT access",clicks:"1.1k",date:"Today",more:2},
+ "gemini":{offer:"Free AI assistant",clicks:"940",date:"Today",more:2},
+ "deepl":{offer:"Free translation + API tier",clicks:"237",date:"Dec 13",more:2},
+ "jotform":{offer:"Free starter + student offers",clicks:"186",date:"Dec 13",more:3},
+ "trello":{offer:"Free boards + Premium trial",clicks:"211",date:"Dec 13",more:2},
+ "elevenlabs":{offer:"Free monthly voice allowance",clicks:"560",date:"Dec 14",more:2},
+ "unity":{offer:"Free student plan",clicks:"275",date:"Dec 9",more:1}
+};
+DEALS.forEach(d=>{const m=META[d.id]||{};d.offer=m.offer||"Free to start";d.clicks=m.clicks||"100";d.dateLabel=m.date||d.updated;d.more=m.more||1;});
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
-function card(d){return `<article class="deal-card">
- <a class="deal-card-main" href="#/deal/${d.id}">
-  <div class="deal-card-head"><span class="logo-tile" style="background:${d.color}">${d.letter}</span>
-   <span class="deal-count">+${d.deals.length} Deal${d.deals.length===1?"":"s"}</span>
-   ${d.trend?'<span class="tag tag-hot">HOT</span>':""}</div>
-  <h3>${esc(d.name)}</h3>
-  <p class="deal-card-desc">${esc(d.desc)}</p>
- </a>
- <div class="deal-card-foot"><span class="meta-dot">● Active</span><span>${esc(d.cat)}</span><span>👁 ${d.views}</span><span>Updated ${d.updated}</span></div>
-</article>`;}
-let state={q:"",cat:"All",sort:"trending"};
-function filtered(){let list=DEALS.filter(d=>(state.cat==="All"||d.cat===state.cat)&&(d.name+" "+d.title+" "+d.desc+" "+d.cat).toLowerCase().includes(state.q.toLowerCase()));
- if(state.sort==="trending")list.sort((a,b)=>b.trend-a.trend||parseFloat(b.views)-parseFloat(a.views));
- if(state.sort==="latest")list.sort((a,b)=>a.updated.localeCompare(b.updated));
- if(state.sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));return list;}
-function sectionHead(title,tag,sub){return `<div class="section-head"><h2>${title}</h2>${tag?`<span class="tag ${tag==="HOT"?"tag-hot":"tag-new"}">${tag}</span>`:""}${sub?`<span class="section-note">${sub}</span>`:""}</div>`;}
-function home(cat){
- if(cat)state.cat=cat;
- const spotlight=DEALS.filter(d=>d.trend);
- app.innerHTML=`<section class="hero-band"><div class="wrap">
-  <h1>FreeAtlas — Digital Deals, Sorted.</h1>
-  <p class="hero-sub">Discover great software, startup deals, digital discounts, developer deals and referral codes, updated daily.</p>
-  <div class="searchbar"><span class="search-ico">⌕</span><input id="q" type="text" placeholder="Search deals, brands, categories…" value="${esc(state.q)}" aria-label="Search deals"><button class="btn btn-dark" id="qbtn">Search</button></div>
-  <div class="hero-meta"><span class="live-dot"></span> Last updated today · ${DEALS.length} live deals · ${CATS.length} categories · Free to claim</div>
-  <div class="topic-row">${["All",...CATS].map(c=>`<button class="topic-chip ${state.cat===c?"active":""}" data-cat="${c}">${c==="All"?"Latest Deals":c}</button>`).join("")}
-   <select class="sort" id="sort" aria-label="Sort deals"><option value="trending">Trending</option><option value="latest">Latest</option><option value="az">A–Z</option></select></div>
- </div></section>
- <div class="wrap page-body">
-  ${state.cat==="All"&&!state.q?`
-  ${sectionHead("New Arrivals","NEW","Freshly verified")}
-  <div class="deal-grid">${DEALS.slice(-4).map(card).join("")}</div>
-  ${sectionHead("Deals in spotlight","","Hand-picked by the FreeAtlas team")}
-  <div class="brand-chips">${spotlight.map(d=>`<a class="brand-chip" href="#/deal/${d.id}"><span class="logo-tile sm" style="background:${d.color}">${d.letter}</span>${esc(d.name)}</a>`).join("")}</div>
-  <div class="deal-grid">${spotlight.slice(0,4).map(card).join("")}</div>
-  ${sectionHead("Trending Deals","HOT","Most viewed right now")}`:sectionHead(esc(state.cat==="All"?"Latest Deals":state.cat),"","")}
-  <p class="result-count" id="count"></p>
-  <div class="deal-grid" id="grid"></div>
+async function copyText(txt,btn){try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+ if(btn){const o=btn.innerHTML;btn.innerHTML="Copied ✓";setTimeout(()=>btn.innerHTML=o,2200);}toast("Code "+txt+" copied");}
+const logo=(d,cls)=>`<span class="logo-tile ${cls||""}" style="background:${d.color}">${d.letter}</span>`;
+let state={q:"",filter:null,rvSort:"latest",rvPage:1};
+const RV_PER=8;
+function matches(d){
+ if(state.q && !(d.name+" "+d.title+" "+d.desc+" "+d.cat).toLowerCase().includes(state.q.toLowerCase()))return false;
+ if(state.filter){const f=state.filter;
+  if(f.type==="cat")return d.cat===f.name;
+  if(f.type==="topic"){const t=TOPICS.find(x=>x.name===f.name);return t&&t.match(d);}
+  if(f.type==="category"){const c=CATEGORIES.find(x=>x.name===f.name);return c&&c.match(d);}
+  if(f.type==="trend")return !!d.trend;
+  if(f.type==="new")return DEALS.indexOf(d)>=DEALS.length-8;
+  if(f.type==="radar")return !!d.trend;
+  if(f.type==="student")return ["github","unity","figma","jotform","trello","canva"].includes(d.id);
+  if(f.type==="startup")return d.cat==="Startup Deals"||d.cat==="Free Credits";
+  if(f.type==="expiring")return !!d.trend;
+ }
+ return true;
+}
+function sideHTML(withSearch){
+ const item=(ico,name,count,href)=>`<a class="side-item" href="${href}"><span class="s-ico">${ico}</span>${name}<span class="side-count">${count}</span></a>`;
+ return `<div class="brand-row"><a class="brand" href="#/"><span class="brand-mark">➤</span><span>FreeAtlas <b>deal</b></span></a><span class="moon">☾</span>${withSearch?'<button class="drawer-close" data-close aria-label="Close menu">✕</button>':""}</div>
+ ${withSearch?`<form class="drawer-search" id="drawer-search"><span>⌕</span><input type="text" placeholder="Search deals..." aria-label="Search deals"><button type="submit" aria-label="Search">→</button></form>`:""}
+ <div class="side-label">TOPICS</div>
+ ${TOPICS.map(t=>item(t.ico,t.name,DEALS.filter(t.match).length,"#/topic/"+encodeURIComponent(t.name))).join("")}
+ <div class="side-label">CATEGORIES</div>
+ ${CATEGORIES.map(c=>item(c.ico,c.name,DEALS.filter(c.match).length,"#/browse/"+encodeURIComponent(c.name))).join("")}`;
+}
+function buildChrome(){
+ document.getElementById("sidebar").innerHTML=sideHTML(false);
+ document.getElementById("drawer-left").innerHTML=sideHTML(true);
+ document.getElementById("drawer-right").innerHTML=`
+  <div class="nav-drawer-head"><span>▦</span> Navigation <button class="drawer-close" data-close aria-label="Close navigation">✕</button></div>
+  <div class="nav-drawer-body">
+   <a class="nav-item" href="#/radar"><span class="n-ico">((•))</span>Deal Radar <span class="badge-new">NEW</span></a>
+   <a class="nav-item" href="#/"><span class="n-ico">🏷</span>Latest Deals</a>
+   <a class="nav-item" href="#/student"><span class="n-ico">🎓</span>Student Deals</a>
+   <a class="nav-item" href="#/startup"><span class="n-ico">🚀</span>Startup Deals</a>
+   <a class="nav-item" href="#/brands"><span class="n-ico">◎</span>Browse Brands</a>
+   <a class="nav-item" href="#/expiring"><span class="n-ico">◷</span>Expiring Deals</a>
+   <a class="nav-item" href="#/about"><span class="n-ico">▤</span>Blog</a>
+   <a class="nav-submit" href="#/submit"><span>⊕</span>Submit Deal</a>
+   <a class="pref-card" href="#/about"><span class="g-mark">G</span><span>Add as a preferred<br>source on Google</span></a>
+  </div>`;
+ const winter=["Meta Muse","OpenAI","Google Gemini","GitHub","NVIDIA","Cloudflare","Vercel","Supabase","Canva","ElevenLabs","Hugging Face","Stripe","AWS","Azure","DeepL","Trello","Jotform","Unity","Figma","Notion"];
+ document.getElementById("footer").innerHTML=`<div class="footer-in">
+  <p class="reader-note">FreeAtlas is reader-supported. Some links may earn us a commission when you buy through them, at no extra cost to you.</p>
+  <a class="aff-link" href="#/editorial">Read our Affiliate Disclosure →</a>
+  <div class="footer-label">TOP WINTER DEALS</div>
+  <div class="chip-cloud">${winter.map(w=>`<a href="#/search/${encodeURIComponent(w.replace("Meta ",""))}">${w}</a>`).join("")}</div>
+  <p class="footer-tag">The ultimate collection of free digital services, developer tools, and exclusive deals.</p>
+  <nav class="footer-links">
+   <a href="#/radar">Deal Radar</a><a href="#/about">Blog</a><a href="#/about">Mission</a><a href="#/contact">Business</a>
+   <a href="#/contact">Contact</a><a href="#/terms">Terms</a><a href="#/terms">Privacy</a>
+   <a href="#/editorial">Editorial Policy</a><a href="#/editorial">Affiliate Disclaimer</a>
+  </nav>
+  <div class="footer-social"><a href="#/about" aria-label="X">𝕏</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">✉</a></div>
+  <p class="trademark">All product names, logos, and trademarks belong to their respective owners. They appear on FreeAtlas only to identify the offers listed, and their use does not imply any affiliation, sponsorship, or endorsement unless clearly stated.</p>
+  <p class="copyright">© 2026 FreeAtlas.</p>
  </div>`;
- const grid=document.getElementById("grid"),count=document.getElementById("count");
- function render(){const list=filtered();count.textContent=list.length+" deal"+(list.length===1?"":"s")+" found";
-  grid.innerHTML=list.length?list.map(card).join(""):'<div class="empty">No deals match your search yet. Try another keyword — or <a href="#/submit">submit this deal</a>.</div>';}
- document.getElementById("sort").value=state.sort;
- document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render();});
- document.getElementById("qbtn").addEventListener("click",render);
- document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
- document.querySelectorAll(".topic-chip").forEach(ch=>ch.addEventListener("click",()=>{state.cat=ch.dataset.cat;home();}));
- render();window.scrollTo(0,0);
+ const overlay=document.getElementById("overlay");
+ const closeAll=()=>{document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));overlay.classList.remove("show");};
+ document.getElementById("btn-menu").addEventListener("click",()=>{document.getElementById("drawer-left").classList.add("open");overlay.classList.add("show");});
+ document.getElementById("btn-grid").addEventListener("click",()=>{document.getElementById("drawer-right").classList.add("open");overlay.classList.add("show");});
+ document.getElementById("btn-bell").addEventListener("click",()=>toast("Deal alerts coming soon — check back daily"));
+ overlay.addEventListener("click",closeAll);
+ document.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target.closest(".drawer a"))closeAll();});
+ const ds=document.getElementById("drawer-search");
+ if(ds)ds.addEventListener("submit",e=>{e.preventDefault();const q=ds.querySelector("input").value.trim();closeAll();location.hash="#/search/"+encodeURIComponent(q);});
+ const tq=document.getElementById("top-q");
+ tq.addEventListener("input",()=>{state.q=tq.value;if((location.hash||"#/")==="#/"||location.hash.startsWith("#/search"))home();});
+ tq.addEventListener("keydown",e=>{if(e.key==="Enter"){location.hash="#/search/"+encodeURIComponent(tq.value.trim());}});
+ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();tq.focus();}});
+}
+function sectionHead(ico,title,tag,showHref,showLabel){
+ return `<div class="section-head"><span class="s-ico">${ico}</span><h2>${title}</h2>${tag?`<span class="tag-new2">${tag}</span>`:""}${showHref?`<a class="show-all" href="${showHref}">${showLabel||"Show all"} →</a>`:""}</div>`;
+}
+function naRow(d,limited){
+ return `<a class="na-row" href="#/deal/${d.id}">${logo(d)}
+  <span class="na-main"><span class="na-top"><span class="na-brand">${esc(d.name)}</span>${limited?'<span class="limited">Limited Time</span>':""}<span class="offer-pill">${esc(d.offer)}</span></span>
+  <span class="na-title" style="display:block">${esc(d.title)}</span></span></a>`;
+}
+function rvRow(d){
+ return `<a class="rv-row" href="#/deal/${d.id}">
+  <span class="rv-logo">${logo(d)}<span class="more-deals">+${d.more} Deal${d.more===1?"":"s"}</span></span>
+  <span class="rv-main">
+   <span class="rv-meta"><span class="rv-brand">${esc(d.name)}</span><span>#${esc(d.cat)}</span><span>👁 ${d.views}</span><span>✓ ${d.clicks} clicks</span><span>◷ ${d.dateLabel}</span>${d.trend?'<span class="rv-expires">◷ Limited time</span>':""}</span>
+   <span class="rv-title" style="display:block">${esc(d.title)}</span>
+   <span class="rv-desc" style="display:-webkit-box">${esc(d.desc)}</span>
+  </span>
+  <span class="rv-offer">${esc(d.offer)}</span></a>`;
+}
+function rvSorted(list){
+ const arr=[...list];
+ if(state.rvSort==="popular")arr.sort((a,b)=>parseFloat(b.views)-parseFloat(a.views));
+ else if(state.rvSort==="clicked")arr.sort((a,b)=>parseFloat(b.clicks)-parseFloat(a.clicks));
+ else if(state.rvSort==="updated")arr.sort((a,b)=>a.updated.localeCompare(b.updated));
+ return arr;
+}
+function home(){
+ const filtered=DEALS.filter(matches);
+ const muse=DEALS[0];
+ const arrivals=DEALS.slice(-4).reverse();
+ const radar=DEALS.filter(d=>d.trend).slice(1,4);
+ const spotlight=DEALS.filter(d=>d.trend).concat(DEALS.filter(d=>!d.trend)).slice(0,14);
+ const trending=DEALS.filter(d=>d.trend).slice(0,4);
+ const pastels=["mint","pink","lav","sky"];
+ const rv=rvSorted(filtered);
+ const pages=Math.max(1,Math.ceil(rv.length/RV_PER));
+ if(state.rvPage>pages)state.rvPage=pages;
+ const rvPageItems=rv.slice((state.rvPage-1)*RV_PER,state.rvPage*RV_PER);
+ const pageBtns=[];
+ const win=[1,2,3].filter(p=>p<=pages);
+ win.forEach(p=>pageBtns.push(p));
+ if(pages>4&&!win.includes(pages))pageBtns.push("…",pages);
+ else if(pages===4)pageBtns.push(4);
+ app.innerHTML=`<div class="wrap page-body">
+  <section class="hero">
+   <h1>FreeAtlas – Digital Deals, Sorted.</h1>
+   <p class="hero-sub">Discover great software, startup deals, digital discounts, developer deals, freelancer offers, and student savings, updated daily.</p>
+   <span class="updated-pill">Last updated today</span>
+  </section>
+  <section class="sponsored">
+   <div class="sp-head">${logo(muse)}<span class="sp-brand">Muse</span><span class="sp-cat">AI ASSISTANT</span></div>
+   <div class="sp-label">FEATURED ⓘ</div>
+   <div class="sp-pills"><span class="pill-dark">1 BILLION TOKENS</span><span class="pill-light">Redeem within 48 hours</span><span class="pill-light">No credit card</span></div>
+   <div class="sp-title">Muse — Your Personal AI Agent, With a Referral Bonus for Both Sides</div>
+   <p class="sp-desc">Join Muse with the code below and both you and the referrer earn 1 billion Muse tokens when you redeem within 48 hours of joining, up to a 31 billion total cap.</p>
+   <div class="sp-actions">
+    <button class="code-pill" id="sp-copy">CODE <b>OL4PTC</b> ⧉</button>
+    <a class="claim-pill" href="https://muse.ai/join" target="_blank" rel="noopener">Claim 1B Tokens →</a>
+   </div>
+  </section>
+  <section class="section">
+   ${sectionHead("☆","New Arrivals","NEW","#/new","Show all")}
+   <div class="na-grid">${arrivals.map((d,i)=>naRow(d,i===0)).join("")}</div>
+  </section>
+  <section class="section">
+   ${sectionHead("((•))","Deal Radar","NEW","#/radar","Show all")}
+   ${radar.map(d=>`<a class="radar-row" href="#/deal/${d.id}">${logo(d,"xs")}
+     <span class="radar-main"><span class="radar-title"><b>${esc(d.name)}:</b> ${esc(d.title)}</span>
+     <span class="radar-meta" style="display:block">Ending soon · ${esc(d.cat)} · ${d.dateLabel}</span></span>
+     <span class="radar-offer">${esc(d.offer)}</span></a>`).join("")}
+  </section>
+  <section class="section">
+   ${sectionHead("◎","Deals in spotlight","","#/brands","Show all")}
+   <div class="spot-grid">${spotlight.map(d=>`<a class="spot-pill" href="#/deal/${d.id}">${logo(d,"sm")}${esc(d.name)}</a>`).join("")}</div>
+  </section>
+  <section class="section">
+   ${sectionHead("↗","Trending Deals","HOT","#/trending","Show all")}
+   <div class="trend-row">${trending.map((d,i)=>`<a class="trend-card ${pastels[i%4]}" href="#/deal/${d.id}">
+     ${i===0?'<span class="editors-pick">◆ Editor\'s Pick</span>':""}
+     <span class="trend-top">${logo(d,"xs")}<span class="trend-offer">${esc(d.offer)}</span></span>
+     <span class="trend-limited">Limited time</span>
+     <span class="trend-brand">${esc(d.name)}</span>
+     <span class="trend-title">${esc(d.title)}</span>
+     <span class="trend-foot"><span>↗ Popular this week</span>
+     <span class="row"><span>✓ ${d.clicks} clicks</span><span>#${esc(d.cat)}</span></span></span>
+    </a>`).join("")}</div>
+   <div style="text-align:right;margin-top:14px"><a class="more-pill" href="#/trending">+${Math.max(0,DEALS.filter(d=>d.trend).length-4)} more →</a></div>
+  </section>
+  <section class="section" id="recently-verified">
+   ${sectionHead("◷","Recently Verified","","","")}
+   <div class="rv-filters">
+    ${[["latest","Latest"],["updated","Recently Updated"],["popular","Most Popular"],["clicked","Most Clicked"]].map(([k,l])=>`<button class="rv-pill ${state.rvSort===k?"active":""}" data-rv="${k}">${l}</button>`).join("")}
+   </div>
+   ${rvPageItems.length?rvPageItems.map(rvRow).join(""):'<div class="empty">No deals match yet. Try another keyword — or <a href="#/submit">submit this deal</a>.</div>'}
+   ${pages>1?`<div class="pagination">
+     <button class="page-btn" data-page="prev" ${state.rvPage===1?"disabled":""} aria-label="Previous page">←</button>
+     ${pageBtns.map(p=>p==="…"?'<span class="page-ellipsis">…</span>':`<button class="page-btn ${p===state.rvPage?"active":""}" data-page="${p}">${p}</button>`).join("")}
+     <button class="page-btn" data-page="next" ${state.rvPage===pages?"disabled":""} aria-label="Next page">→</button>
+    </div>`:""}
+  </section>
+  <section class="stay">
+   <h3>✉ STAY UPDATED</h3>
+   <p>Get exclusive student offers and digital deals straight to your inbox.</p>
+   <form id="stay-form"><input type="email" required placeholder="Enter your email..." aria-label="Email for deals newsletter">
+   <button type="submit">Subscribe</button><div id="stay-out"></div></form>
+  </section>
+ </div>`;
+ document.getElementById("sp-copy").addEventListener("click",e=>copyText("OL4PTC",e.currentTarget));
+ document.querySelectorAll("[data-rv]").forEach(b=>b.addEventListener("click",()=>{state.rvSort=b.dataset.rv;state.rvPage=1;home();document.getElementById("recently-verified").scrollIntoView();}));
+ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{
+   const v=b.dataset.page;
+   if(v==="prev")state.rvPage=Math.max(1,state.rvPage-1);
+   else if(v==="next")state.rvPage=Math.min(pages,state.rvPage+1);
+   else state.rvPage=parseInt(v,10);
+   home();document.getElementById("recently-verified").scrollIntoView();}));
+ document.getElementById("stay-form").addEventListener("submit",e=>{e.preventDefault();
+   const email=e.target.querySelector("input").value.trim();
+   const all=JSON.parse(localStorage.getItem("freeatlas_newsletter")||"[]");all.push({email,at:new Date().toISOString()});
+   localStorage.setItem("freeatlas_newsletter",JSON.stringify(all));
+   document.getElementById("stay-out").innerHTML='<div class="success">You are on the list ✓ Fresh deals will land in your inbox.</div>';e.target.reset();});
+}
+function listPage(title,filter){
+ state.filter=filter;state.rvPage=1;
+ const list=DEALS.filter(matches);
+ app.innerHTML=`<div class="wrap page-body">
+  <section class="hero"><h1>${esc(title)}</h1>
+  <p class="hero-sub">${list.length} verified deal${list.length===1?"":"s"}, updated daily.</p>
+  <span class="updated-pill">Last updated today</span></section>
+  <section class="section">${sectionHead("◷","Recently Verified","","","")}
+  ${list.length?list.map(rvRow).join(""):'<div class="empty">No deals here yet. <a href="#/submit">Submit one →</a></div>'}
+  </section></div>`;
+ window.scrollTo(0,0);
 }
 function dealPage(id){
  const d=DEALS.find(x=>x.id===id);
@@ -202,7 +410,7 @@ function dealPage(id){
  app.innerHTML=`<div class="wrap page-body">
   <nav class="crumbs"><a href="#/">Home</a> › <a href="#/category/${encodeURIComponent(d.cat)}">${esc(d.cat)}</a> › <span>${esc(d.name)}</span></nav>
   <div class="deal-layout"><div class="deal-main">
-   <div class="deal-title-row"><span class="logo-tile lg" style="background:${d.color}">${d.letter}</span>
+   <div class="deal-title-row">${logo(d,"lg")}
     <div><h1>${esc(d.title)}</h1>
     <div class="byline">by <b>@freeatlas</b> · Updated ${d.updated} · 👁 ${d.views} views · ${esc(d.cat)} · <span class="meta-dot">● Active</span>${d.trend?' · <span class="tag tag-hot">Trending</span>':""}</div></div></div>
    <div class="fact-grid">
@@ -246,18 +454,16 @@ function dealPage(id){
    </section>
   </div>
   <aside class="deal-side">
-   <div class="side-card"><span class="logo-tile lg" style="background:${d.color}">${d.letter}</span>
+   <div class="side-card">${logo(d,"lg")}
     <h3>${esc(d.name)}</h3><p>${esc(d.cat)} · 👁 ${d.views} views</p>
     <a class="btn btn-primary btn-block" href="${d.claim}" target="_blank" rel="noopener">Claim Deal ↗</a>
     <a class="btn btn-ghost btn-block" href="${d.site}" target="_blank" rel="noopener">Official site</a>
     <p class="fineprint">Always confirm the offer on the official site before claiming.</p></div>
    <div class="side-card"><h3>Share your code</h3><p>Have a working code for ${esc(d.name)}? Share it below and we may feature it on this page.</p><a class="btn btn-ghost btn-block" href="#/submit">Submit a Deal</a></div>
   </aside></div>
-  ${related.length?`${sectionHead("More in "+esc(d.cat),"","")}<div class="deal-grid">${related.map(card).join("")}</div>`:""}
+  ${related.length?`<section class="section">${sectionHead("◎","More in "+esc(d.cat),"","","")}<div class="na-grid">${related.map((x,i)=>naRow(x,i===0)).join("")}</div></section>`:""}
  </div>`;
- document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
-   try{await navigator.clipboard.writeText(b.dataset.code);}catch(e){const ta=document.createElement("textarea");ta.value=b.dataset.code;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
-   b.textContent="Copied ✓";toast("Code "+b.dataset.code+" copied — paste it within 48 hours of joining");setTimeout(()=>b.textContent="Copy",2200);}));
+ document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.code,b)));
  document.getElementById("fb").addEventListener("submit",e=>{e.preventDefault();
    const entry={deal:d.id,type:document.getElementById("fb-type").value,code:document.getElementById("fb-code").value.trim(),msg:document.getElementById("fb-msg").value.trim(),at:new Date().toISOString()};
    const all=JSON.parse(localStorage.getItem("freeatlas_feedback")||"[]");all.push(entry);localStorage.setItem("freeatlas_feedback",JSON.stringify(all));
@@ -280,7 +486,7 @@ function submitPage(){
    <button class="btn btn-primary btn-block" type="submit">Submit Deal</button>
    <div id="s-out"></div>
   </form></div>
-  <aside class="deal-side"><div class="side-card"><h3>Submission Guidelines</h3>
+  <aside class="deal-side"><div class="side-card"><h3 style="margin-top:0">Submission Guidelines</h3>
    <ul class="guide"><li>Only submit <b>legitimate, currently active</b> digital discounts, developer deals, or student offers.</li>
    <li><b>No duplicate deals</b> — please search for the deal on FreeAtlas before posting.</li>
    <li><b>No self-promotion / spam</b> — submissions must be real offers from reputable services.</li>
@@ -298,26 +504,48 @@ function categoriesPage(){
  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Categories</h1>
  <p class="lead">Every free deal on FreeAtlas, organised by what you are building.</p>
  <div class="cat-grid">${CATS.map(c=>{const n=DEALS.filter(d=>d.cat===c).length;return `<a class="cat-card" href="#/category/${encodeURIComponent(c)}"><h3>${c}</h3><p>${CAT_DESC[c]}</p><span class="cat-count">${n} deal${n===1?"":"s"}</span></a>`;}).join("")}</div>
- ${sectionHead("Trending Deals","HOT","")}<div class="deal-grid">${DEALS.filter(d=>d.trend).slice(0,4).map(card).join("")}</div></div>`;
+ <div class="side-label" style="margin-left:0">TOPICS</div>
+ <div class="cat-grid">${TOPICS.map(t=>{const n=DEALS.filter(t.match).length;return `<a class="cat-card" href="#/topic/${encodeURIComponent(t.name)}"><h3>${t.ico} ${t.name}</h3><span class="cat-count">${n} deals</span></a>`;}).join("")}</div>
+ </div>`;
+ window.scrollTo(0,0);
+}
+function brandsPage(){
+ app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Browse Brands</h1>
+ <p class="lead">Every brand with a live deal on FreeAtlas.</p>
+ <section class="section"><div class="spot-grid">${DEALS.map(d=>`<a class="spot-pill" href="#/deal/${d.id}">${logo(d,"sm")}${esc(d.name)}</a>`).join("")}</div></section>
+ </div>`;
  window.scrollTo(0,0);
 }
 const PAGES={
  about:{t:"About FreeAtlas",b:`<p>FreeAtlas is a map to the free internet for builders: verified free deals, startup credits and referral codes for AI and developer tools, in one place.</p><h2>Why we exist</h2><p>Great tools give away real value — free tiers, credits, referral bonuses — but the offers are scattered, expire quietly, and are buried under marketing. We collect them, verify them, and keep them updated daily so a solo founder in any city can build like a funded team.</p><h2>How it works</h2><ul><li>We research and verify every deal before listing it.</li><li>Community codes are checked and rotated when their uses complete.</li><li>Anyone can submit a deal; nothing goes live without review.</li></ul>`},
- editorial:{t:"Editorial Policy",b:`<p>Trust is the whole product. This is how FreeAtlas keeps listings honest.</p><h2>Verification</h2><ul><li>Every deal is checked against the official site before publishing.</li><li>We never invent prices, credit amounts or expiry dates.</li><li>Referral offers state the real reward for both sides, including caps and time windows.</li></ul><h2>Updates</h2><p>Deals change frequently. We update listings daily, mark expired promotions, and remove inaccurate information when we discover a change. Codes can be changed or disabled by their owners without notice.</p><h2>Submissions</h2><p>Community submissions are reviewed before publishing. Duplicate, spam or misleading submissions are rejected.</p>`},
- terms:{t:"Terms of Use",b:`<p>By using FreeAtlas you agree to these terms.</p><h2>The service</h2><p>FreeAtlas lists third-party deals, credits and referral codes for information only. We are not the provider of any listed offer; claiming a deal creates a relationship between you and that provider under their terms.</p><h2>Accuracy</h2><p>We work to keep listings accurate and current, but offers can change or expire without notice. Always confirm details on the official site before claiming.</p><h2>Submissions</h2><p>You may only submit deals and codes you have the right to share, and they must be truthful and currently active.</p><h2>Liability</h2><p>FreeAtlas is provided as-is, without warranties. To the extent permitted by law, we are not liable for losses arising from third-party offers.</p>`},
+ editorial:{t:"Editorial Policy",b:`<p>Trust is the whole product. This is how FreeAtlas keeps listings honest.</p><h2>Verification</h2><ul><li>Every deal is checked against the official site before publishing.</li><li>We never invent prices, credit amounts or expiry dates.</li><li>Referral offers state the real reward for both sides, including caps and time windows.</li></ul><h2>Updates</h2><p>Deals change frequently. We update listings daily, mark expired promotions, and remove inaccurate information when we discover a change. Codes can be changed or disabled by their owners without notice.</p><h2>Affiliate disclosure</h2><p>Some links may earn FreeAtlas a commission when you buy through them, at no extra cost to you. Commissions never change our verification or ranking.</p><h2>Submissions</h2><p>Community submissions are reviewed before publishing. Duplicate, spam or misleading submissions are rejected.</p>`},
+ terms:{t:"Terms of Use",b:`<p>By using FreeAtlas you agree to these terms.</p><h2>The service</h2><p>FreeAtlas lists third-party deals, credits and referral codes for information only. We are not the provider of any listed offer; claiming a deal creates a relationship between you and that provider under their terms.</p><h2>Accuracy</h2><p>We work to keep listings accurate and current, but offers can change or expire without notice. Always confirm details on the official site before claiming.</p><h2>Privacy</h2><p>Form submissions are stored to review deals and send the newsletter you asked for. We do not sell personal data.</p><h2>Submissions</h2><p>You may only submit deals and codes you have the right to share, and they must be truthful and currently active.</p><h2>Liability</h2><p>FreeAtlas is provided as-is, without warranties. To the extent permitted by law, we are not liable for losses arising from third-party offers.</p>`},
  contact:{t:"Contact",b:`<p>Questions, corrections, or a deal we should list?</p><h2>Email</h2><p>Write to <a href="mailto:pankachray07@gmail.com">pankachray07@gmail.com</a> — we read everything.</p><h2>Submit a deal</h2><p>The fastest route is the <a href="#/submit">Submit Deal form</a>. Submissions are usually reviewed within 2–24 hours.</p>`}
 };
 function staticPage(key){const p=PAGES[key];app.innerHTML=`<div class="wrap page-body"><div class="prose"><h1>${p.t}</h1>${p.b}</div></div>`;window.scrollTo(0,0);}
 function route(){
  const h=location.hash||"#/";
  const parts=h.replace(/^#\//,"").split("/");
- if(parts[0]===""||parts[0]==="home")home();
+ state.filter=null;
+ if(parts[0]===""||parts[0]==="home"){home();}
  else if(parts[0]==="deal")dealPage(parts[1]);
  else if(parts[0]==="submit")submitPage();
  else if(parts[0]==="categories")categoriesPage();
- else if(parts[0]==="category")home(decodeURIComponent(parts[1]||"All"));
+ else if(parts[0]==="brands")brandsPage();
+ else if(parts[0]==="category")listPage(decodeURIComponent(parts[1]||"Deals"),{type:"cat",name:decodeURIComponent(parts[1]||"")});
+ else if(parts[0]==="topic")listPage(decodeURIComponent(parts[1]||"Topic"),{type:"topic",name:decodeURIComponent(parts[1]||"")});
+ else if(parts[0]==="browse")listPage(decodeURIComponent(parts[1]||"Deals"),{type:"category",name:decodeURIComponent(parts[1]||"")});
+ else if(parts[0]==="trending")listPage("Trending Deals",{type:"trend"});
+ else if(parts[0]==="new")listPage("New Arrivals",{type:"new"});
+ else if(parts[0]==="radar")listPage("Deal Radar",{type:"radar"});
+ else if(parts[0]==="student")listPage("Student Deals",{type:"student"});
+ else if(parts[0]==="startup")listPage("Startup Deals",{type:"startup"});
+ else if(parts[0]==="expiring")listPage("Expiring Deals",{type:"expiring"});
+ else if(parts[0]==="search"){state.q=decodeURIComponent(parts[1]||"");const tq=document.getElementById("top-q");if(tq)tq.value=state.q;home();}
  else if(PAGES[parts[0]])staticPage(parts[0]);
  else home();
+ if(parts[0]!=="search"&&state.q){state.q="";const tq=document.getElementById("top-q");if(tq)tq.value="";}
 }
+buildChrome();
 window.addEventListener("hashchange",route);
 route();

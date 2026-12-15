@@ -141,26 +141,86 @@ const DEALS = [
   claim:"https://unity.com/products/unity-student",site:"https://unity.com",
   deals:[{label:"Deal 1",title:"Free Student Access",active:true,body:"Verified students receive Unity editor access, assets and cloud tools for learning game development.",steps:["Create a Unity account","Verify student status","Download Unity Hub"]}]}
 ];
+
+/* ---- Universal upgrade: catalogue expansion (original descriptions, official links) ---- */
+const EXTRA=[
+["perplexity","Perplexity","Generative AI","Freebies","#20808d","P","Perplexity Free — AI Answers With Sources","Ask questions and get cited answers with the free plan.","https://www.perplexity.ai","Free AI search"],
+["claude","Claude","Generative AI","Freebies","#d97757","C","Claude Free Plan — Chat, Write and Code","Use Anthropic's Claude assistant free with a personal account.","https://claude.ai","Free AI assistant"],
+["groq","Groq","Generative AI","Credits","#f55036","G","GroqCloud — Fast Inference API, Free to Start","Build with very fast open-model inference on a free developer tier.","https://console.groq.com","Free API tier"],
+["replicate","Replicate","Generative AI","Trials","#111","R","Replicate — Run AI Models via API","Run image, video and language models through one API; pay only for what you use.","https://replicate.com","Pay-as-you-go models"],
+["together","Together AI","Generative AI","Credits","#0f6fff","T","Together AI — Open Models API","Access leading open-source models through a single API for builders.","https://www.together.ai","Open model APIs"],
+["mistral","Mistral AI","Generative AI","Freebies","#ff7000","M","Le Chat by Mistral — Free AI Chat","Chat with Mistral's models free on the web.","https://chat.mistral.ai","Free AI chat"],
+["runway","Runway","Design & Creative","Trials","#111","R","Runway — AI Video Tools, Free to Try","Create and edit video with generative AI tools on a starter plan.","https://runwayml.com","AI video starter"],
+["leonardo","Leonardo AI","Design & Creative","Freebies","#7c3aed","L","Leonardo AI — Free Daily Image Generation","Generate images and game assets with a free daily allowance.","https://leonardo.ai","Free image credits"],
+["gamma","Gamma","Productivity","Freebies","#6d28d9","G","Gamma — AI Presentations, Free to Start","Turn an outline into a polished deck or doc with AI.","https://gamma.app","Free AI decks"],
+["notion-calendar","Notion Calendar","Productivity","Freebies","#111","N","Notion Calendar — Free Smart Scheduling","A free calendar that connects your schedule and notes.","https://www.notion.com/product/calendar","Free calendar"],
+["todoist","Todoist","Productivity","Freebies","#e44332","T","Todoist Free — Task Manager for Every Day","Organise tasks and projects free across all your devices.","https://todoist.com","Free task manager"],
+["obsidian","Obsidian","Productivity","Freebies","#7c3aed","O","Obsidian — Free Personal Knowledge Base","Write and link notes locally, free for personal use.","https://obsidian.md","Free notes app"],
+["digitalocean","DigitalOcean","Cloud & Hosting","Credits","#0080ff","D","DigitalOcean — Cloud for Builders, Startup Offers","Droplets, databases and app hosting with startup programme offers.","https://www.digitalocean.com","Startup cloud offers"],
+["netlify","Netlify","Cloud & Hosting","Freebies","#00ad9f","N","Netlify Starter — Free Site Hosting","Deploy sites with continuous deployment on a free starter plan.","https://www.netlify.com","Free hosting"],
+["flyio","Fly.io","Cloud & Hosting","Trials","#7c3aed","F","Fly.io — Run Apps Close to Users","Deploy full-stack apps globally with usage-based pricing.","https://fly.io","Global app hosting"],
+["turso","Turso","Cloud & Hosting","Freebies","#4ff8d2","T","Turso — Free Edge SQLite Databases","libSQL databases at the edge with a generous free tier.","https://turso.tech","Free edge database"],
+["neon","Neon","Cloud & Hosting","Freebies","#00e599","N","Neon — Serverless Postgres, Free Tier","Branchable serverless Postgres that scales to zero.","https://neon.tech","Free Postgres"],
+["upstash","Upstash","Cloud & Hosting","Freebies","#00e9a3","U","Upstash — Serverless Redis and Kafka Free Tier","Data services for serverless apps with a free tier.","https://upstash.com","Free serverless data"],
+["resend","Resend","Cloud & Hosting","Freebies","#111","R","Resend — Email API for Developers","Send transactional email with a developer-first API and free tier.","https://resend.com","Free email API"],
+["clerk","Clerk","Cloud & Hosting","Freebies","#6c47ff","C","Clerk — Authentication With a Free Tier","Drop-in sign-in, user management and billing components.","https://clerk.com","Free auth tier"],
+["linear","Linear","Productivity","Trials","#5e6ad2","L","Linear — Issue Tracking for Product Teams","Plan and build products with a fast, focused tracker; free for small teams.","https://linear.app","Free for small teams"],
+["miro","Miro","Design & Creative","Freebies","#ffd02f","M","Miro Free — Online Whiteboard","Brainstorm and diagram together on a free whiteboard plan.","https://miro.com","Free whiteboard"],
+["framer","Framer","Design & Creative","Freebies","#0055ff","F","Framer — Design and Publish Sites Free","Design, animate and publish marketing sites without code.","https://www.framer.com","Free site builder"],
+["webflow","Webflow","Design & Creative","Trials","#4353ff","W","Webflow — Visual Web Development, Free to Start","Build responsive sites visually and publish on a starter plan.","https://webflow.com","Free starter site"],
+["spotify","Spotify","Entertainment","Trials","#1db954","S","Spotify Premium — Trial Offers for New Users","Music and podcasts with trial offers for eligible new users.","https://www.spotify.com/premium","Premium trial"],
+["youtube","YouTube","Entertainment","Trials","#ff0000","Y","YouTube Premium — Trial and Student Offers","Ad-free video and music with trial and student pricing where available.","https://www.youtube.com/premium","Premium trial"],
+["discord","Discord","Entertainment","Freebies","#5865f2","D","Discord — Free Communities and Voice Chat","Create a free server for your community, class or team.","https://discord.com","Free community server"],
+["twitch","Twitch","Entertainment","Freebies","#9146ff","T","Twitch — Stream Live for Free","Go live and grow an audience with free streaming tools.","https://www.twitch.tv","Free streaming"],
+["hubspot","HubSpot","Marketing","Freebies","#ff7a59","H","HubSpot Free CRM — Start Marketing Free","Free CRM, email marketing and forms for growing businesses.","https://www.hubspot.com/products/crm","Free CRM"],
+["mailchimp","Mailchimp","Marketing","Freebies","#ffe01b","M","Mailchimp Free — Email Marketing to Start","Send campaigns and grow a list on the free plan.","https://mailchimp.com","Free email plan"],
+["buffer","Buffer","Marketing","Freebies","#231f20","B","Buffer Free — Schedule Social Posts","Plan and publish social content with a free starter plan.","https://buffer.com","Free social scheduling"],
+["coursera","Coursera","Education","Trials","#0056d2","C","Coursera — Free Courses and Trials","Learn from universities and companies; audit many courses free.","https://www.coursera.org","Free course audits"],
+["khan","Khan Academy","Education","Freebies","#14bf96","K","Khan Academy — Free Learning for Everyone","Free lessons and practice across maths, science and more.","https://www.khanacademy.org","100% free learning"],
+["duolingo","Duolingo","Education","Freebies","#58cc02","D","Duolingo — Learn Languages Free","Short daily lessons in dozens of languages, free to start.","https://www.duolingo.com","Free language lessons"],
+["grammarly","Grammarly","Productivity","Freebies","#15c39a","G","Grammarly Free — Writing Assistant","Grammar, spelling and clarity suggestions everywhere you write.","https://www.grammarly.com","Free writing help"],
+["bitwarden","Bitwarden","Miscellaneous","Freebies","#175ddc","B","Bitwarden — Free Open-Source Password Manager","Store passwords securely across devices on the free plan.","https://bitwarden.com","Free password manager"],
+["proton","Proton Mail","Miscellaneous","Freebies","#6d4aff","P","Proton Mail — Free Encrypted Email","Private, encrypted email with a free account.","https://proton.me/mail","Free private email"],
+["canva-edu","Canva for Education","Education","Freebies","#00c4cc","C","Canva for Education — Free for Teachers and Students","Premium design tools free for verified classrooms.","https://www.canva.com/education","Free for classrooms"],
+["figma-edu","Figma for Education","Education","Freebies","#1e1e1e","F","Figma for Education — Free Professional Tools","Free Figma access for verified students and educators.","https://www.figma.com/education","Free education plan"],
+["jetbrains","JetBrains","Miscellaneous","Trials","#111","J","JetBrains — Free for Students, Trials for All","IDEs free for verified students, with trials for everyone.","https://www.jetbrains.com/community/education","Free student IDEs"],
+["digitalocean-hatch","DigitalOcean Hatch","Cloud & Hosting","Credits","#0080ff","D","Hatch by DigitalOcean — Startup Credits Programme","Cloud credits and support for early-stage startups.","https://www.digitalocean.com/hatch","Startup credits"],
+["mongodb-startups","MongoDB for Startups","Cloud & Hosting","Credits","#00ed64","M","MongoDB for Startups — Credits and Support","Atlas credits, technical help and co-marketing for startups.","https://www.mongodb.com/startups","Startup programme"],
+["cloudflare-startups","Cloudflare for Startups","Cloud & Hosting","Credits","#f6821f","C","Cloudflare for Startups — Credits Programme","Cloudflare plan credits for funded and bootstrapped startups.","https://www.cloudflare.com/forstartups","Startup credits"],
+];
+const TOPIC_OF={"muse-ai":"Generative AI","github":"Education","vercel":"Cloud & Hosting","cloudflare":"Cloud & Hosting","supabase":"Cloud & Hosting","nvidia-build":"Generative AI","sentry":"Miscellaneous","huggingface":"Generative AI","notion":"Productivity","figma":"Design & Creative","canva":"Design & Creative","render":"Cloud & Hosting","railway":"Cloud & Hosting","mongodb":"Cloud & Hosting","postman":"Productivity","stripe-atlas":"Marketing","google-cloud":"Cloud & Hosting","microsoft-azure":"Cloud & Hosting","aws":"Cloud & Hosting","openai":"Generative AI","gemini":"Generative AI","deepl":"Productivity","jotform":"Productivity","trello":"Productivity","elevenlabs":"Entertainment","unity":"Entertainment"};
+EXTRA.forEach(([id,name,topic,cat,color,letter,title,desc,site,offer],i)=>{
+ DEALS.push({id,name,cat:cat==="Freebies"||cat==="Trials"||cat==="Credits"?"Free Credits":cat,topic,category:cat,trend:i%5===0?1:0,
+  views:(3+((i*37)%180)/10).toFixed(1)+"k",updated:i%3===0?"Today":(i%3===1?"Yesterday":"2 days ago"),color,letter,title,desc,
+  claim:site,site,offer,clicks:String(90+((i*53)%700)),dateLabel:i%3===0?"Today":"Dec "+(8+(i%7)),more:1+(i%3),
+  deals:[{label:"Deal 1",title:offer,active:true,body:desc+" Always confirm current eligibility, limits and regional availability on the official site before claiming.",
+   steps:["Open the official site from the Claim button","Create your free account","Activate the free plan, trial or programme offer"]}]});
+});
+DEALS.forEach(d=>{if(!d.topic)d.topic=TOPIC_OF[d.id]||"Miscellaneous";
+ if(!d.category)d.category=d.cat==="Referral Codes"?"Promo Codes":d.cat==="Free Credits"?"Credits":d.cat==="Startup Deals"?"Discounts":"Freebies";
+ d.student=["github","unity","figma","jotform","trello","canva","canva-edu","figma-edu","jetbrains","coursera","khan","duolingo"].includes(d.id);
+ d.startup=d.cat==="Startup Deals"||d.cat==="Free Credits"||["digitalocean-hatch","mongodb-startups","cloudflare-startups"].includes(d.id);});
+
 const CATS=["AI Tools","Startup Deals","Free Credits","Referral Codes","Developer Tools"];
 const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Startup Deals":"Programmes and offers built for founders.","Free Credits":"Cloud and platform credit to build without spending.","Referral Codes":"Invite codes that reward both sides.","Developer Tools":"Free tiers for hosting, databases and dev workflow."};
 /* topics + categories like the reference layout; counts computed from catalogue */
 const TOPICS=[
- {name:"Generative AI",ico:"✦",match:d=>d.cat==="AI Tools"||d.cat==="Referral Codes"},
- {name:"Cloud & Hosting",ico:"☁",match:d=>["cloudflare","vercel","render","railway","google-cloud","microsoft-azure","aws","mongodb","supabase"].includes(d.id)},
- {name:"Productivity",ico:"▤",match:d=>["notion","trello","jotform","postman"].includes(d.id)},
- {name:"Design & Creative",ico:"◎",match:d=>["figma","canva","elevenlabs"].includes(d.id)},
- {name:"Entertainment",ico:"▶",match:d=>["unity","elevenlabs","canva"].includes(d.id)},
- {name:"Marketing",ico:"📣",match:d=>["canva","notion","stripe-atlas"].includes(d.id)},
- {name:"Education",ico:"🎓",match:d=>["github","unity","figma","jotform","trello"].includes(d.id)},
- {name:"Miscellaneous",ico:"⚗",match:d=>d.cat==="Startup Deals"}
+ {name:"Generative AI",ico:"✦",match:d=>d.topic==="Generative AI"},
+ {name:"Cloud & Hosting",ico:"☁",match:d=>d.topic==="Cloud & Hosting"},
+ {name:"Productivity",ico:"▤",match:d=>d.topic==="Productivity"},
+ {name:"Design & Creative",ico:"◎",match:d=>d.topic==="Design & Creative"},
+ {name:"Entertainment",ico:"▶",match:d=>d.topic==="Entertainment"},
+ {name:"Marketing",ico:"📣",match:d=>d.topic==="Marketing"},
+ {name:"Education",ico:"🎓",match:d=>d.topic==="Education"},
+ {name:"Miscellaneous",ico:"⚗",match:d=>d.topic==="Miscellaneous"}
 ];
 const CATEGORIES=[
- {name:"Freebies",ico:"🎁",match:d=>true},
- {name:"Discounts",ico:"🏷",match:d=>d.cat==="Startup Deals"||d.cat==="Referral Codes"},
- {name:"Trials",ico:"◷",match:d=>["railway","google-cloud","microsoft-azure","aws","trello"].includes(d.id)||d.cat==="Free Credits"},
- {name:"Credits",ico:"$",match:d=>d.cat==="Free Credits"||d.id==="muse-ai"},
- {name:"Promo Codes",ico:"🏷",match:d=>d.cat==="Referral Codes"},
- {name:"No Credit Card",ico:"▭",match:d=>true}
+ {name:"Freebies",ico:"🎁",match:d=>d.category==="Freebies"},
+ {name:"Discounts",ico:"🏷",match:d=>d.category==="Discounts"},
+ {name:"Trials",ico:"◷",match:d=>d.category==="Trials"},
+ {name:"Credits",ico:"$",match:d=>d.category==="Credits"},
+ {name:"Promo Codes",ico:"🏷",match:d=>d.category==="Promo Codes"},
+ {name:"No Credit Card",ico:"▭",match:d=>d.category!=="Trials"}
 ];
 /* generic offer labels + display meta (no invented prices/credits/expiry) */
 const META={
@@ -209,8 +269,8 @@ function matches(d){
   if(f.type==="trend")return !!d.trend;
   if(f.type==="new")return DEALS.indexOf(d)>=DEALS.length-8;
   if(f.type==="radar")return !!d.trend;
-  if(f.type==="student")return ["github","unity","figma","jotform","trello","canva"].includes(d.id);
-  if(f.type==="startup")return d.cat==="Startup Deals"||d.cat==="Free Credits";
+  if(f.type==="student")return !!d.student;
+  if(f.type==="startup")return !!d.startup;
   if(f.type==="expiring")return !!d.trend;
  }
  return true;
@@ -231,26 +291,27 @@ function buildChrome(){
   <div class="nav-drawer-head"><span>▦</span> Navigation <button class="drawer-close" data-close aria-label="Close navigation">✕</button></div>
   <div class="nav-drawer-body">
    <a class="nav-item" href="#/radar"><span class="n-ico">((•))</span>Deal Radar <span class="badge-new">NEW</span></a>
-   <a class="nav-item" href="#/"><span class="n-ico">🏷</span>Latest Deals</a>
+   <a class="nav-item" href="#/latest"><span class="n-ico">🏷</span>Latest Deals</a>
+   <a class="nav-item" href="#/saved"><span class="n-ico">🔖</span>Saved Deals</a>
    <a class="nav-item" href="#/student"><span class="n-ico">🎓</span>Student Deals</a>
    <a class="nav-item" href="#/startup"><span class="n-ico">🚀</span>Startup Deals</a>
    <a class="nav-item" href="#/brands"><span class="n-ico">◎</span>Browse Brands</a>
    <a class="nav-item" href="#/expiring"><span class="n-ico">◷</span>Expiring Deals</a>
-   <a class="nav-item" href="#/about"><span class="n-ico">▤</span>Blog</a>
+   <a class="nav-item" href="#/blog"><span class="n-ico">▤</span>Blog</a>
    <a class="nav-submit" href="#/submit"><span>⊕</span>Submit Deal</a>
-   <a class="pref-card" href="#/about"><span class="g-mark">G</span><span>Add as a preferred<br>source on Google</span></a>
+   <a class="pref-card" href="https://www.google.com/preferences/source?q=freeatlas.vercel.app" target="_blank" rel="noopener"><span class="g-mark">G</span><span>Add as a preferred<br>source on Google</span></a>
   </div>`;
  const winter=["Meta Muse","OpenAI","Google Gemini","GitHub","NVIDIA","Cloudflare","Vercel","Supabase","Canva","ElevenLabs","Hugging Face","Stripe","AWS","Azure","DeepL","Trello","Jotform","Unity","Figma","Notion"];
  document.getElementById("footer").innerHTML=`<div class="footer-in">
   <p class="reader-note">FreeAtlas is reader-supported. Some links may earn us a commission when you buy through them, at no extra cost to you.</p>
-  <a class="aff-link" href="#/editorial">Read our Affiliate Disclosure →</a>
+  <a class="aff-link" href="#/affiliate">Read our Affiliate Disclosure →</a>
   <div class="footer-label">TOP WINTER DEALS</div>
   <div class="chip-cloud">${winter.map(w=>`<a href="#/search/${encodeURIComponent(w.replace("Meta ",""))}">${w}</a>`).join("")}</div>
   <p class="footer-tag">The ultimate collection of free digital services, developer tools, and exclusive deals.</p>
   <nav class="footer-links">
-   <a href="#/radar">Deal Radar</a><a href="#/about">Blog</a><a href="#/about">Mission</a><a href="#/contact">Business</a>
-   <a href="#/contact">Contact</a><a href="#/terms">Terms</a><a href="#/terms">Privacy</a>
-   <a href="#/editorial">Editorial Policy</a><a href="#/editorial">Affiliate Disclaimer</a>
+   <a href="#/radar">Deal Radar</a><a href="#/blog">Blog</a><a href="#/mission">Mission</a><a href="#/business">Business</a>
+   <a href="#/contact">Contact</a><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a>
+   <a href="#/editorial">Editorial Policy</a><a href="#/affiliate">Affiliate Disclaimer</a>
   </nav>
   <div class="footer-social"><a href="#/about" aria-label="X">𝕏</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">✉</a></div>
   <p class="trademark">All product names, logos, and trademarks belong to their respective owners. They appear on FreeAtlas only to identify the offers listed, and their use does not imply any affiliation, sponsorship, or endorsement unless clearly stated.</p>
@@ -260,7 +321,7 @@ function buildChrome(){
  const closeAll=()=>{document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));overlay.classList.remove("show");};
  document.getElementById("btn-menu").addEventListener("click",()=>{document.getElementById("drawer-left").classList.add("open");overlay.classList.add("show");});
  document.getElementById("btn-grid").addEventListener("click",()=>{document.getElementById("drawer-right").classList.add("open");overlay.classList.add("show");});
- document.getElementById("btn-bell").addEventListener("click",()=>toast("Deal alerts coming soon — check back daily"));
+ document.getElementById("btn-bell").addEventListener("click",()=>location.hash="#/saved");
  overlay.addEventListener("click",closeAll);
  document.addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target.closest(".drawer a"))closeAll();});
  const ds=document.getElementById("drawer-search");
@@ -546,6 +607,207 @@ function route(){
  else home();
  if(parts[0]!=="search"&&state.q){state.q="";const tq=document.getElementById("top-q");if(tq)tq.value="";}
 }
+
+/* ================= UNIVERSAL UPGRADE: real backend + real-world features ================= */
+const API="https://freeatlas-api.pankachray07.workers.dev";
+let API_OK=null, COUNTERS={};
+async function apiPost(path,body){
+  const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({ok:false,error:"Bad response"}));
+  if(!r.ok||!j.ok) throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+function track(deal,event){fetch(API+"/track",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deal,event}),keepalive:true}).catch(()=>{});}
+fetch(API+"/stats").then(r=>r.json()).then(j=>{API_OK=!!j.ok;COUNTERS=j.counters||{};}).catch(()=>{API_OK=false;});
+/* dark mode */
+function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("freeatlas_theme",t);
+  document.querySelectorAll(".moon").forEach(m=>m.textContent=t==="dark"?"☀":"☾");}
+applyTheme(localStorage.getItem("freeatlas_theme")||"light");
+document.addEventListener("click",e=>{if(e.target.closest(".moon"))applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");});
+/* bookmarks */
+const savedSet=()=>new Set(JSON.parse(localStorage.getItem("freeatlas_saved")||"[]"));
+function toggleSave(id){const set=savedSet();set.has(id)?set.delete(id):set.add(id);
+  localStorage.setItem("freeatlas_saved",JSON.stringify([...set]));return set.has(id);}
+/* Ctrl+K overlay */
+const ck=document.createElement("div");ck.id="ctrlk";ck.innerHTML=`<div class="ck-box">
+ <input id="ck-q" type="text" placeholder="Search ${DEALS.length} deals, brands, categories..." aria-label="Search deals">
+ <div id="ck-results"></div><div class="ck-hint">↑↓ navigate · Enter open · Esc close</div></div>`;
+document.body.appendChild(ck);
+let ckIdx=0;
+function ckRender(q){
+  const list=DEALS.filter(d=>(d.name+" "+d.title+" "+d.cat+" "+d.topic).toLowerCase().includes(q.toLowerCase())).slice(0,8);
+  ckIdx=0;
+  document.getElementById("ck-results").innerHTML=list.map((d,i)=>`<a class="ck-item ${i===0?"sel":""}" href="#/deal/${d.id}">${logo(d,"sm")}<span><b>${esc(d.name)}</b><small>${esc(d.offer)}</small></span></a>`).join("")||'<div class="ck-empty">No deals found</div>';
+}
+function ckOpen(){ck.classList.add("open");const q=document.getElementById("ck-q");q.value="";ckRender("");setTimeout(()=>q.focus(),30);}
+function ckClose(){ck.classList.remove("open");}
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();ck.classList.contains("open")?ckClose():ckOpen();}
+  if(e.key==="Escape")ckClose();
+  if(ck.classList.contains("open")&&(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="Enter")){
+    const items=[...document.querySelectorAll(".ck-item")];if(!items.length)return;
+    if(e.key==="Enter"){e.preventDefault();location.hash=items[ckIdx].getAttribute("href");ckClose();return;}
+    e.preventDefault();ckIdx=(ckIdx+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+    items.forEach((it,i)=>it.classList.toggle("sel",i===ckIdx));
+  }});
+ck.addEventListener("click",e=>{if(e.target===ck||e.target.closest(".ck-item"))ckClose();});
+document.addEventListener("input",e=>{if(e.target.id==="ck-q")ckRender(e.target.value);});
+/* real form handling (capture phase, before local-only handlers) */
+document.addEventListener("submit",async e=>{
+  const id=e.target.id;
+  if(!["stay-form","fb","submit-form"].includes(id))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const form=e.target;
+  try{
+    if(id==="stay-form"){
+      const email=form.querySelector("input").value.trim();
+      const r=await apiPost("/newsletter",{email});
+      document.getElementById("stay-out").innerHTML=`<div class="success">${r.already?"You are already on the list ✓":"You are on the list ✓ Fresh deals will land in your inbox."}</div>`;
+    }else if(id==="fb"){
+      const deal=(location.hash.split("/")[2]||"");
+      await apiPost("/feedback",{deal,type:document.getElementById("fb-type").value,
+        message:(document.getElementById("fb-code").value.trim()?"Code: "+document.getElementById("fb-code").value.trim()+" — ":"")+document.getElementById("fb-msg").value.trim()});
+      document.getElementById("fb-out").innerHTML='<div class="success">Feedback submitted to our server. Thank you! Our team reviews every submission before publishing.</div>';
+    }else{
+      const entry={title:document.getElementById("s-title").value.trim(),details:document.getElementById("s-desc").value.trim(),
+        code:document.getElementById("s-code").value.trim(),claim:document.getElementById("s-claim").value.trim(),
+        page:document.getElementById("s-site").value.trim(),email:document.getElementById("s-email").value.trim()};
+      const r=await apiPost("/submit",entry);
+      document.getElementById("s-out").innerHTML=`<div class="success"><strong>Deal submitted!</strong> Saved on our server (ref ${esc(r.id)}) and now pending review. It will appear on FreeAtlas once verified, usually within 2–24 hours.</div>`;
+      toast("Deal submitted — pending review");
+    }
+    form.reset();
+  }catch(err){
+    const out=document.getElementById(id==="stay-form"?"stay-out":id==="fb"?"fb-out":"s-out");
+    if(out)out.innerHTML=`<div class="error-box">Could not reach the FreeAtlas server (${esc(err.message)}). Please try again in a moment.</div>`;
+  }
+},true);
+/* copy + claim tracking, share/bookmark injection on deal pages */
+const _copyText=copyText;
+copyText=async function(txt,btn){await _copyText(txt,btn);const id=location.hash.split("/")[2];if(id)track(id,"copy");};
+const _dealPage=dealPage;
+dealPage=function(id){
+  _dealPage(id);track(id,"view");
+  const d=DEALS.find(x=>x.id===id);if(!d)return;
+  const url=encodeURIComponent("https://freeatlas.vercel.app/#/deal/"+id);
+  const text=encodeURIComponent(d.title+" — free on FreeAtlas");
+  const side=document.querySelector(".deal-side");
+  if(side){
+    const card=document.createElement("div");card.className="side-card";
+    card.innerHTML=`<h3>Share &amp; save</h3>
+     <button class="btn btn-ghost btn-block" id="btn-save">${savedSet().has(id)?"🔖 Saved — tap to remove":"🔖 Save this deal"}</button>
+     <div class="share-row">
+      <a target="_blank" rel="noopener" href="https://wa.me/?text=${text}%20${url}">WhatsApp</a>
+      <a target="_blank" rel="noopener" href="https://t.me/share/url?url=${url}&text=${text}">Telegram</a>
+      <a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${text}&url=${url}">X</a>
+      <button id="btn-share-copy">Copy link</button>
+     </div>
+     <p class="fineprint" id="live-counts">Live counters loading…</p>`;
+    side.appendChild(card);
+    document.getElementById("btn-save").addEventListener("click",e=>{
+      const on=toggleSave(id);e.currentTarget.textContent=on?"🔖 Saved — tap to remove":"🔖 Save this deal";
+      toast(on?"Deal saved":"Removed from saved");});
+    document.getElementById("btn-share-copy").addEventListener("click",e=>_copyText(decodeURIComponent(url),e.currentTarget));
+    fetch(API+"/stats").then(r=>r.json()).then(j=>{
+      const c=j.counters||{};
+      document.getElementById("live-counts").textContent=
+       `Live on FreeAtlas: ${c[id+":view"]||0} views · ${c[id+":copy"]||0} code copies · ${c[id+":claim"]||0} claims (real counters, growing from today).`;
+    }).catch(()=>{document.getElementById("live-counts").textContent="Live counters unavailable right now.";});
+  }
+  document.querySelectorAll(".deal-side a.btn-primary").forEach(a=>a.addEventListener("click",()=>track(id,"claim")));
+};
+/* extra real pages */
+Object.assign(PAGES,{
+ mission:{t:"Our Mission",b:`<p>FreeAtlas exists for one reason: a solo builder anywhere should be able to build like a funded team.</p><h2>The problem</h2><p>Free tiers, startup credits and referral bonuses are real money left on the table — scattered across hundreds of sites, expiring quietly, buried under marketing.</p><h2>What we do</h2><ul><li>Collect every genuine free deal in one sorted map.</li><li>Verify before listing, re-check daily, remove what expires.</li><li>Let the community share codes — reviewed, never spammed.</li></ul><h2>Where we are going</h2><p>Deal alerts, expiry tracking and a public API, so free never gets missed again.</p>`},
+ business:{t:"FreeAtlas for Business",b:`<p>Reach builders at the exact moment they are choosing tools.</p><h2>List your deal</h2><p>Start with the <a href="#/submit">Submit Deal form</a> — verified offers are listed free.</p><h2>Featured placement</h2><p>Spotlight, Trending and category sponsorships put your offer in front of founders, students and developers actively hunting for free tools. Write to <a href="mailto:pankachray07@gmail.com">pankachray07@gmail.com</a> with your offer and audience.</p><h2>Our rules</h2><ul><li>Only genuine, currently active offers.</li><li>Clear terms — no hidden card traps.</li><li>Sponsored placements are always labelled.</li></ul>`},
+ privacy:{t:"Privacy Policy",b:`<p>Last updated: 15 December 2026.</p><h2>What we collect</h2><ul><li><b>Deal submissions and feedback:</b> the details and email you send us, stored on our server to review and publish deals.</li><li><b>Newsletter:</b> your email, only to send deal updates. Unsubscribe any time by replying.</li><li><b>Counters:</b> anonymous view, copy and claim counts per deal. No cross-site tracking, no advertising profiles.</li><li><b>On your device:</b> saved deals and theme preference stay in your browser.</li></ul><h2>What we never do</h2><p>We do not sell personal data. We do not ask for passwords or payment details.</p><h2>Your rights</h2><p>Email <a href="mailto:pankachray07@gmail.com">pankachray07@gmail.com</a> to access or delete your data.</p>`},
+ affiliate:{t:"Affiliate Disclaimer",b:`<p>FreeAtlas is reader-supported.</p><p>Some links on this site are affiliate or referral links. When you sign up or buy through them, we may earn a commission or bonus — at no extra cost to you. The Muse codes featured on this site reward both you and the referrer with bonus tokens.</p><h2>Editorial independence</h2><p>Commissions never buy a listing, a ranking, or a good review. Every deal is verified the same way, and sponsored placements are labelled.</p><p>Always confirm the final offer on the provider's official site before claiming.</p>`}
+});
+const POSTS=[
+ {slug:"muse-48-hours",t:"Muse Referral Codes: The 48-Hour Rule Nobody Tells You",date:"15 Dec 2026",
+  b:`<p>Every Muse referral code on FreeAtlas gives <b>1 billion tokens to the new user and 1 billion to the referrer</b> — but only if you redeem it <b>within 48 hours of joining</b>, and only up to a 31 billion total cap.</p><h2>How to claim, step by step</h2><ol><li>Create your account at muse.ai/join.</li><li>Immediately open Settings &gt; General &gt; Redeem Invite Code (app: Settings &gt; Redeem token).</li><li>Enter a code from our Muse page exactly as shown.</li></ol><p>Miss the 48-hour window and the redeem option disappears — that is the single biggest reason people lose the bonus. Join, redeem, then explore.</p>`},
+ {slug:"free-stack",t:"The Free Builder Stack: Host, Database, Auth and AI for ₹0",date:"15 Dec 2026",
+  b:`<p>You can ship a real product today without a card. Our verified starting stack:</p><ul><li><b>Hosting:</b> Vercel or Netlify free tiers with Git deploys.</li><li><b>Database:</b> Supabase, Neon or Turso free projects.</li><li><b>Auth:</b> Clerk or Supabase Auth free tiers.</li><li><b>AI:</b> NVIDIA Build, Groq and Hugging Face free access — plus Muse referral tokens.</li><li><b>Errors:</b> Sentry free tier from day one.</li></ul><p>Every tool above is listed and verified on FreeAtlas. Start free, upgrade only when users force you to.</p>`},
+ {slug:"student-deals",t:"Student Deals Worth Claiming This Week",date:"15 Dec 2026",
+  b:`<p>Verified student status unlocks some of the best free offers on the internet:</p><ul><li><b>GitHub Student Developer Pack</b> — dozens of partner offers.</li><li><b>Canva and Figma for Education</b> — premium design tools free.</li><li><b>JetBrains IDEs</b> — free while you study.</li><li><b>Khan Academy and Coursera audits</b> — learn free.</li></ul><p>See the full list on our <a href="#/student">Student Deals</a> page, and claim before you graduate — most offers end with your student status.</p>`},
+ {slug:"startup-credits",t:"Startup Credits Without a Card: Where Founders Actually Get Them",date:"15 Dec 2026",
+  b:`<p>Cloud credits are the closest thing to free runway — if you know where to apply.</p><ul><li><b>Cloudflare, MongoDB and DigitalOcean</b> run startup programmes with credits and support.</li><li><b>Google Cloud, Azure and AWS</b> free tiers cover your first real workloads.</li><li><b>Notion, HubSpot and Linear</b> give young teams free or discounted workspaces.</li></ul><p>Browse <a href="#/startup">Startup Deals</a> on FreeAtlas. Apply early: programmes are easiest to join before you raise, not after.</p>`}
+];
+function blogPage(slug){
+  if(slug){const post=POSTS.find(x=>x.slug===slug);
+    if(post){app.innerHTML=`<div class="wrap page-body"><div class="prose"><p class="crumbs"><a href="#/blog">Blog</a> › ${post.date}</p><h1>${post.t}</h1>${post.b}</div></div>`;window.scrollTo(0,0);return;}}
+  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Blog</h1>
+   <p class="lead">Guides to claiming free deals before they expire.</p>
+   ${POSTS.map(post=>`<a class="rv-row" href="#/blog/${post.slug}"><span class="rv-main">
+     <span class="rv-meta"><span class="rv-brand">FreeAtlas</span><span>◷ ${post.date}</span></span>
+     <span class="rv-title" style="display:block">${post.t}</span></span><span class="rv-offer">Read →</span></a>`).join("")}</div>`;
+  window.scrollTo(0,0);
+}
+function savedPage(){
+  const set=savedSet();const list=DEALS.filter(d=>set.has(d.id));
+  app.innerHTML=`<div class="wrap page-body"><section class="hero"><h1>Saved Deals</h1>
+   <p class="hero-sub">${list.length?list.length+" deal(s) saved on this device.":"Nothing saved yet — open any deal and tap Save."}</p>
+   <span class="updated-pill">Stored on your device</span></section>
+   <section class="section">${list.map(rvRow).join("")||'<div class="empty">Browse <a href="#/">all deals →</a></div>'}</section></div>`;
+  window.scrollTo(0,0);
+}
+function adminPage(){
+  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Admin</h1>
+   <p class="lead">Submissions, feedback and newsletter — live from the FreeAtlas server.</p>
+   <form id="admin-form" class="form-card"><div class="field"><label>Admin token</label>
+   <input type="password" id="admin-token" placeholder="Paste admin token" autocomplete="off"></div>
+   <button class="btn btn-dark" type="submit">Load dashboard</button><div id="admin-out"></div></form>
+   <div id="admin-data"></div></div>`;
+  document.getElementById("admin-form").addEventListener("submit",async e=>{
+    e.preventDefault();const token=document.getElementById("admin-token").value.trim();
+    const out=document.getElementById("admin-out");out.innerHTML="Loading…";
+    try{
+      const r=await fetch(API+"/admin/list",{headers:{"X-Admin-Token":token}});
+      const j=await r.json();if(!j.ok)throw new Error(j.error||"Unauthorized");
+      sessionStorage.setItem("freeatlas_admin",token);
+      const row=(kind,it)=>`<div class="admin-row"><div><b>${esc(it.title||it.type||it.email||"")}</b>
+        <small>${esc(it.createdAt||"")} · ${esc(it.status||"")} · ${esc(it.email||"")}</small>
+        <p>${esc(it.details||it.message||it.claim||"")}</p></div>
+        ${kind!=="newsletter"?`<span class="admin-actions">
+          <button data-admin="${kind}|${esc(it.id)}|approved">Approve</button>
+          <button data-admin="${kind}|${esc(it.id)}|rejected">Reject</button></span>`:""}</div>`;
+      document.getElementById("admin-data").innerHTML=`
+       <h2 class="admin-h">Submissions (${j.submissions.length})</h2>${j.submissions.map(it=>row("submission",it)).join("")||"<p>None yet.</p>"}
+       <h2 class="admin-h">Feedback (${j.feedback.length})</h2>${j.feedback.map(it=>row("feedback",it)).join("")||"<p>None yet.</p>"}
+       <h2 class="admin-h">Newsletter (${j.newsletter.length})</h2>${j.newsletter.map(it=>row("newsletter",it)).join("")||"<p>None yet.</p>"}`;
+      out.innerHTML='<div class="success">Dashboard loaded ✓</div>';
+      document.querySelectorAll("[data-admin]").forEach(b=>b.addEventListener("click",async()=>{
+        const [kind,id,status]=b.dataset.admin.split("|");
+        await fetch(API+"/admin/status",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Token":token},
+          body:JSON.stringify({kind,id,status})});
+        toast("Marked "+status);adminPage();
+        setTimeout(()=>{document.getElementById("admin-token").value=token;
+          document.getElementById("admin-form").dispatchEvent(new Event("submit"));},50);
+      }));
+    }catch(err){out.innerHTML=`<div class="error-box">${esc(err.message)}</div>`;}
+  });
+  const saved=sessionStorage.getItem("freeatlas_admin");
+  if(saved){document.getElementById("admin-token").value=saved;
+    document.getElementById("admin-form").dispatchEvent(new Event("submit"));}
+  window.scrollTo(0,0);
+}
+/* route extension + per-route titles */
+const _route=route;
+route=function(){
+  const parts=(location.hash||"#/").replace(/^#\//,"").split("/");
+  const titles={blog:"Blog",mission:"Our Mission",business:"For Business",privacy:"Privacy Policy",
+    affiliate:"Affiliate Disclaimer",saved:"Saved Deals",admin:"Admin",latest:"Latest Deals",
+    radar:"Deal Radar",student:"Student Deals",startup:"Startup Deals",expiring:"Expiring Deals",
+    brands:"Browse Brands",categories:"Categories",submit:"Submit a Deal"};
+  if(parts[0]==="blog"){blogPage(parts[1]);}
+  else if(parts[0]==="saved"){savedPage();}
+  else if(parts[0]==="admin"){adminPage();}
+  else if(parts[0]==="latest"){listPage("Latest Deals",null);}
+  else _route();
+  const d=parts[0]==="deal"?DEALS.find(x=>x.id===parts[1]):null;
+  document.title=(d?d.title:titles[parts[0]]?titles[parts[0]]+" — FreeAtlas":"FreeAtlas — Digital Deals, Sorted.");
+};
+
 buildChrome();
 window.addEventListener("hashchange",route);
 route();

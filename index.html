@@ -11,6 +11,12 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44 L30 14 L38 14 L22 38 L34 38 L52 16 L56 30 L40 50 L14 50 Z' fill='%232563eb'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1128">
+<meta property="og:url" content="https://freeatlas.vercel.app/">
+<meta property="og:site_name" content="FreeAtlas">
+<meta name="twitter:title" content="FreeAtlas — Digital Deals, Sorted.">
+<meta name="twitter:description" content="Verified free deals, startup credits and referral codes, updated daily.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -30,7 +36,7 @@
       <a href="#/radar">((•)) Deal Radar <span class="badge-new">NEW</span></a>
       <a href="#/brands">◎ Browse Brands</a>
       <a href="#/expiring" class="expiring-link">◷ Expiring</a>
-      <a class="pref-chip" href="#/about"><span class="g-mark">G</span> Add as a preferred<br>source on Google</a>
+      <a class="pref-chip" href="https://www.google.com/preferences/source?q=freeatlas.vercel.app" target="_blank" rel="noopener"><span class="g-mark">G</span> Add as a preferred<br>source on Google</a>
     </nav>
     <span class="spacer"></span>
     <button class="icon-btn" id="btn-bell" aria-label="Notifications">🔔</button>
@@ -48,5 +54,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
 </body>
 </html>

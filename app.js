@@ -587,7 +587,7 @@ function buildChrome(){
  const ds=document.getElementById("drawer-search");
  if(ds)ds.addEventListener("submit",e=>{e.preventDefault();const q=ds.querySelector("input").value.trim();closeAll();location.hash="#/search/"+encodeURIComponent(q);});
  const tq=document.getElementById("top-q");
- tq.addEventListener("input",()=>{state.q=tq.value;if((location.hash||"#/")==="#/"||location.hash.startsWith("#/search"))home();});
+ tq.addEventListener("input",()=>{state.q=tq.value;state.rvPage=1;if((location.hash||"#/")==="#/"||location.hash.startsWith("#/search"))home();});
  tq.addEventListener("keydown",e=>{if(e.key==="Enter"){location.hash="#/search/"+encodeURIComponent(tq.value.trim());}});
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();tq.focus();}});
 }
@@ -618,6 +618,32 @@ function rvSorted(list){
 }
 function home(){
  const filtered=DEALS.filter(matches);
+ const q=state.q.trim();
+ if(q){
+  const results=rvSorted(filtered);
+  const PER=24, pages=Math.max(1,Math.ceil(results.length/PER));
+  if(state.rvPage>pages)state.rvPage=pages;
+  const items=results.slice((state.rvPage-1)*PER,state.rvPage*PER);
+  app.innerHTML=`<div class="wrap page-body">
+   <section class="hero search-hero">
+    <h1>Search results for &ldquo;${esc(q)}&rdquo;</h1>
+    <p class="hero-sub">${results.length.toLocaleString()} result${results.length===1?"":"s"} found across ${DEALS.length.toLocaleString()} deals. <a class="search-clear" href="#/">Clear search</a></p>
+   </section>
+   <section class="section search-results">
+    ${items.length?items.map(rvRow).join(""):'<div class="empty">No deals match &ldquo;'+esc(q)+'&rdquo; yet. Try another keyword — or <a href="#/submit">submit this deal</a>.</div>'}
+    ${pages>1?`<div class="pagination">
+      <button class="page-btn" data-page="prev" ${state.rvPage===1?"disabled":""} aria-label="Previous page">${ico("chevL")}</button>
+      <span class="page-ellipsis">Page ${state.rvPage} of ${pages}</span>
+      <button class="page-btn" data-page="next" ${state.rvPage===pages?"disabled":""} aria-label="Next page">${ico("chevR")}</button>
+     </div>`:""}
+   </section>
+  </div>`;
+  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.page==="prev")state.rvPage=Math.max(1,state.rvPage-1);
+    else state.rvPage=Math.min(pages,state.rvPage+1);
+    home();window.scrollTo(0,0);}));
+  return;
+ }
  const muse=DEALS[0];
  const byVerified=[...DEALS].filter(d=>d.verifiedTs).sort((a,b)=>b.verifiedTs-a.verifiedTs);
  const arrivals=(byVerified.length?byVerified.slice(0,4):DEALS.slice(-4).reverse());
@@ -723,7 +749,7 @@ function listPage(title,filter,shown){
   <p class="hero-sub">${list.length.toLocaleString()} verified deal${list.length===1?"":"s"}, updated daily.</p>
   <span class="updated-pill">Last updated today</span></section>
   <section class="section">${sectionHead(ico("clock"),"Recently Verified","","","")}
-  ${list.length?list.slice(0,limit).map(rvRow).join(""):'<div class="empty">No deals here yet. <a href="#/submit">Submit one ${ico("arrow","ico-sm")}</a></div>'}
+  ${list.length?list.slice(0,limit).map(rvRow).join(""):'<div class="empty">No deals here yet. <a href="#/submit">Submit one '+ico("arrow","ico-sm")+'</a></div>'}
   ${list.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="list-more">Show more (${(list.length-limit).toLocaleString()} remaining) ${ico("arrow","ico-sm")}</button></div>`:""}
   </section></div>`;
  const more=document.getElementById("list-more");
@@ -732,7 +758,7 @@ function listPage(title,filter,shown){
 }
 function dealPage(id){
  const d=DEALS.find(x=>x.id===id);
- if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/">Browse all deals ${ico("arrow","ico-sm")}</a></p></div>';return;}
+ if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/">Browse all deals '+ico("arrow","ico-sm")+'</a></p></div>';window.scrollTo(0,0);return;}
  const related=DEALS.filter(x=>x.cat===d.cat&&x.id!==d.id).slice(0,4);
  const isMuse=d.id==="muse-ai";
  app.innerHTML=`<div class="wrap page-body">
@@ -838,13 +864,20 @@ function categoriesPage(){
  window.scrollTo(0,0);
 }
 function brandsPage(shown){
- const byDomain=new Map();
- for(const d of DEALS){const k=d.domain||d.name.toLowerCase();if(!byDomain.has(k))byDomain.set(k,d);}
- const brands=[...byDomain.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ const ALIAS={aws:"amazonwebservices",amazonaws:"amazonwebservices"};
+ const byBrand=new Map();
+ for(const d of DEALS){
+  let k=String(d.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  k=ALIAS[k]||k;
+  if(!byBrand.has(k))byBrand.set(k,{rep:d,count:0});
+  const g=byBrand.get(k);g.count++;
+  if(g.rep.source&&!d.source)g.rep=d; /* curated representative wins */
+ }
+ const brands=[...byBrand.values()].sort((a,b)=>a.rep.name.localeCompare(b.rep.name));
  const limit=shown||240;
  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Browse Brands</h1>
  <p class="lead">Every brand with a live deal on FreeAtlas — ${DEALS.length.toLocaleString()} deals across ${brands.length.toLocaleString()} brands.</p>
- <section class="section"><div class="spot-grid">${brands.slice(0,limit).map(d=>`<a class="spot-pill" href="#/deal/${d.id}">${logo(d,"sm")}${esc(d.name)}</a>`).join("")}</div>
+ <section class="section"><div class="spot-grid">${brands.slice(0,limit).map(g=>`<a class="spot-pill" href="${g.count>1?"#/search/"+encodeURIComponent(g.rep.name):"#/deal/"+g.rep.id}">${logo(g.rep,"sm")}${esc(g.rep.name)}${g.count>1?'<span class="brand-count">'+g.count+" deals</span>":""}</a>`).join("")}</div>
  ${brands.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="brands-more">Show more brands (${(brands.length-limit).toLocaleString()} remaining) ${ico("arrow","ico-sm")}</button></div>`:""}
  </section></div>`;
  const more=document.getElementById("brands-more");
@@ -876,7 +909,7 @@ function route(){
  else if(parts[0]==="student")listPage("Student Deals",{type:"student"});
  else if(parts[0]==="startup")listPage("Startup Deals",{type:"startup"});
  else if(parts[0]==="expiring")listPage("Expiring Deals",{type:"expiring"});
- else if(parts[0]==="search"){state.q=decodeURIComponent(parts[1]||"");const tq=document.getElementById("top-q");if(tq)tq.value=state.q;home();}
+ else if(parts[0]==="search"){state.q=decodeURIComponent(parts[1]||"");state.rvPage=1;const tq=document.getElementById("top-q");if(tq)tq.value=state.q;home();window.scrollTo(0,0);}
  else if(PAGES[parts[0]])staticPage(parts[0]);
  else{app.innerHTML='<div class="wrap page-body"><div class="empty"><h1 class="page-title">Page not found</h1><p>That page does not exist on FreeAtlas.</p><p><a href="#/">Browse all deals</a> · <a href="#/brands">Browse Brands</a></p></div></div>';window.scrollTo(0,0);}
  if(parts[0]!=="search"&&state.q){state.q="";const tq=document.getElementById("top-q");if(tq)tq.value="";}
@@ -1022,7 +1055,7 @@ function savedPage(){
   app.innerHTML=`<div class="wrap page-body"><section class="hero"><h1>Saved Deals</h1>
    <p class="hero-sub">${list.length?list.length+" deal(s) saved on this device.":"Nothing saved yet — open any deal and tap Save."}</p>
    <span class="updated-pill">Stored on your device</span></section>
-   <section class="section">${list.map(rvRow).join("")||'<div class="empty">Browse <a href="#/">all deals ${ico("arrow","ico-sm")}</a></div>'}</section></div>`;
+   <section class="section">${list.map(rvRow).join("")||'<div class="empty">Browse <a href="#/">all deals '+ico("arrow","ico-sm")+'</a></div>'}</section></div>`;
   window.scrollTo(0,0);
 }
 function adminPage(){
@@ -1091,6 +1124,26 @@ let CATALOGUE_META=null;
 const _norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const _toks=s=>new Set(String(s||"").toLowerCase().match(/[a-z0-9]+/g)||[]);
 const _STOP=new Set(["the","a","for","and","free","plan","startup","startups","program","programme","offer","deal"]);
+const _GENERIC_HOSTS=new Set(["github.com","gitlab.com","bitbucket.org","sourceforge.net","tally.so","typeform.com","forms.gle","docs.google.com","calendly.com","linkedin.com","producthunt.com","gumroad.com","lemonsqueezy.com","airtable.com","stripe.com","docker.com","notion.site","medium.com","youtube.com","x.com","twitter.com","apps.apple.com","play.google.com","chromewebstore.google.com","marketplace.visualstudio.com","npmjs.com","pypi.org","hub.docker.com"]);
+function _isGenericDomain(domain,name){
+ if(!domain||!_GENERIC_HOSTS.has(domain))return false;
+ const root=_norm(domain.split(".")[0]);
+ return root!==_norm(name); /* GitHub/Stripe/Airtable/Docker keep their own domain */
+}
+function _fixDomains(list){
+ const best=new Map(); /* brand -> most common non-generic domain */
+ for(const d of list){
+  if(!d.domain||_isGenericDomain(d.domain,d.name))continue;
+  const k=_norm(d.name);if(!best.has(k))best.set(k,new Map());
+  const m=best.get(k);m.set(d.domain,(m.get(d.domain)||0)+1);
+ }
+ for(const d of list){
+  if(_isGenericDomain(d.domain,d.name)){
+   const m=best.get(_norm(d.name));
+   d.domain=m?[...m.entries()].sort((a,b)=>b[1]-a[1])[0][0]:"";
+  }
+ }
+}
 function _hydrate(d){
   const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const palette=["#2563eb","#0e9f5a","#7c3aed","#ea580c","#0891b2","#db2777","#4d7c0f","#b45309"];
@@ -1124,6 +1177,7 @@ async function loadCatalogue(){
       for(const k of [c.domain,_norm(c.name)]){if(!k)continue;
         if(!curatedByKey.has(k))curatedByKey.set(k,[]);curatedByKey.get(k).push(c);}
     }
+    _fixDomains(cat.deals);
     const ids=new Set(DEALS.map(d=>d.id));
     let added=0,skipped=0;
     for(const raw of cat.deals){

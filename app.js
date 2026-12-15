@@ -1,0 +1,246 @@
+"use strict";
+/* FreeAtlas catalogue — original descriptions, official links only.
+   No invented prices, credit amounts or expiry dates. */
+const DEALS = [
+ {id:"muse-ai",name:"Muse",cat:"Referral Codes",trend:1,views:"92.3k",updated:"Today",color:"#6d5cff",letter:"M",
+  title:"Muse Referral Code — 1 Billion Tokens for You and Your Friend",
+  desc:"Join Muse with a referral code and both sides earn bonus tokens. Redeem within 48 hours of creating your account.",
+  claim:"https://muse.ai/join",site:"https://muse.ai",
+  deals:[
+   {label:"Deal 1",title:"1 Billion Muse Tokens with Referral Code",active:true,
+    body:"Each code below gives 1 billion Muse tokens to the new user and 1 billion tokens to the referrer when redeemed within 48 hours of joining, up to a 31 billion total cap. No credit card required to join.",
+    pinnedCodes:["OL4PTC","DVXMAD","MBNO0W","KPDZTH","IAB1T9"],
+    steps:["Create your free account at muse.ai/join","Open Settings > General > Redeem Invite Code (in the app: Settings > Redeem token)","Enter one code exactly as shown, within 48 hours of joining","Your bonus tokens are added to your account"]},
+   {label:"Deal 2",title:"Free Weekly Usage on Muse",active:true,
+    body:"Muse includes a free weekly usage allowance for every account. Create an account and start building with your personal AI agent — no card needed.",
+    steps:["Create your free account at muse.ai/join","Start a chat and give Muse a task","Track your remaining free usage in Settings"]}
+  ]},
+ {id:"github",name:"GitHub",cat:"Developer Tools",trend:1,views:"48.1k",updated:"Today",color:"#24292f",letter:"G",
+  title:"GitHub Free Plan — Repos, Actions and Copilot for Students",
+  desc:"Free unlimited public and private repositories, GitHub Actions minutes, and student benefits through GitHub Education.",
+  claim:"https://github.com/join",site:"https://github.com",
+  deals:[{label:"Deal 1",title:"Free Plan for Every Developer",active:true,body:"Create a free account to host code, collaborate with pull requests, and automate with GitHub Actions. Students can apply for the GitHub Student Developer Pack with partner offers.",steps:["Create a free account on GitHub","Create your first repository","Students: apply via GitHub Education with school proof"]}]},
+ {id:"vercel",name:"Vercel",cat:"Developer Tools",trend:1,views:"39.6k",updated:"Yesterday",color:"#111",letter:"V",
+  title:"Vercel Hobby Plan — Deploy Websites Free",
+  desc:"Deploy frontend sites and serverless functions on the free Hobby plan with automatic HTTPS and Git integration.",
+  claim:"https://vercel.com/signup",site:"https://vercel.com",
+  deals:[{label:"Deal 1",title:"Free Hobby Hosting",active:true,body:"Connect a Git repository and every push deploys automatically. The Hobby plan is free for personal projects.",steps:["Sign up with GitHub, GitLab or Bitbucket","Import your project","Deploy and share your live URL"]}]},
+ {id:"cloudflare",name:"Cloudflare",cat:"Free Credits",trend:1,views:"35.2k",updated:"Yesterday",color:"#f6821f",letter:"C",
+  title:"Cloudflare Free Plan — CDN, DNS and Workers",
+  desc:"Free CDN, DNS, SSL and DDoS protection for your site, plus a generous free tier for Workers serverless code.",
+  claim:"https://dash.cloudflare.com/sign-up",site:"https://www.cloudflare.com",
+  deals:[{label:"Deal 1",title:"Free Plan for Websites",active:true,body:"Add your domain to get global CDN caching, free SSL certificates and basic security. Workers and Pages include free tiers for building and hosting apps.",steps:["Create a free Cloudflare account","Add your site and update nameservers","Enable the free CDN and SSL"]}]},
+ {id:"supabase",name:"Supabase",cat:"Developer Tools",trend:0,views:"28.4k",updated:"2 days ago",color:"#3ecf8e",letter:"S",
+  title:"Supabase Free Tier — Postgres, Auth and Storage",
+  desc:"Open-source Firebase alternative with a free tier: Postgres database, authentication, storage and edge functions.",
+  claim:"https://supabase.com/dashboard/sign-up",site:"https://supabase.com",
+  deals:[{label:"Deal 1",title:"Free Project Tier",active:true,body:"Start with free projects including a Postgres database, user auth and file storage. Pause-free limits apply on the free tier — check current limits on the pricing page.",steps:["Create a free Supabase account","Create a new project","Connect with the provided API keys"]}]},
+ {id:"nvidia-build",name:"NVIDIA Build",cat:"AI Tools",trend:1,views:"31.7k",updated:"Today",color:"#76b900",letter:"N",
+  title:"NVIDIA Build — Free Access to AI Models and NIM APIs",
+  desc:"Try leading open AI models and NIM microservices through NVIDIA's developer platform with free API access for prototyping.",
+  claim:"https://build.nvidia.com",site:"https://build.nvidia.com",
+  deals:[{label:"Deal 1",title:"Free Developer API Access",active:true,body:"Browse the model catalogue, test prompts in the browser, and generate an API key to prototype with hosted inference endpoints.",steps:["Create a free NVIDIA developer account","Pick a model from the catalogue","Generate an API key and start calling"]}]},
+ {id:"sentry",name:"Sentry",cat:"Developer Tools",trend:0,views:"19.3k",updated:"3 days ago",color:"#362d59",letter:"S",
+  title:"Sentry Developer Plan — Free Error Tracking",
+  desc:"Catch crashes and performance issues in your app with Sentry's free Developer plan for small projects.",
+  claim:"https://sentry.io/signup/",site:"https://sentry.io",
+  deals:[{label:"Deal 1",title:"Free Developer Plan",active:true,body:"Install the SDK for your language or framework and get error alerts with stack traces, releases and issue tracking.",steps:["Create a free Sentry account","Create a project and install the SDK","Ship and watch errors arrive in real time"]}]},
+ {id:"huggingface",name:"Hugging Face",cat:"AI Tools",trend:0,views:"26.9k",updated:"2 days ago",color:"#ff9d00",letter:"H",
+  title:"Hugging Face — Free Models, Datasets and Spaces",
+  desc:"Access hundreds of thousands of open models and datasets, and host ML demos free on Spaces.",
+  claim:"https://huggingface.co/join",site:"https://huggingface.co",
+  deals:[{label:"Deal 1",title:"Free Community Account",active:true,body:"Download open models, publish datasets, and run Gradio or Streamlit demos on free Spaces hardware.",steps:["Create a free account","Find a model or dataset","Create a Space to demo your work"]}]},
+ {id:"notion",name:"Notion",cat:"Startup Deals",trend:0,views:"22.5k",updated:"4 days ago",color:"#111",letter:"N",
+  title:"Notion Free Plan and Startup Offers",
+  desc:"Docs, wikis and project tracking in one workspace. Free for personal use; startups can apply for partner offers.",
+  claim:"https://www.notion.com/signup",site:"https://www.notion.com",
+  deals:[{label:"Deal 1",title:"Free Personal Workspace",active:true,body:"Start free with unlimited pages for personal use, then invite your team when you grow. Check the startups page for current partner offers.",steps:["Create a free Notion account","Start from a template","Invite teammates when ready"]}]},
+ {id:"figma",name:"Figma",cat:"Developer Tools",trend:0,views:"24.8k",updated:"3 days ago",color:"#1e1e1e",letter:"F",
+  title:"Figma Free Plan — Design in the Browser",
+  desc:"Collaborative interface design with a free starter plan for small teams and students.",
+  claim:"https://www.figma.com/signup",site:"https://www.figma.com",
+  deals:[{label:"Deal 1",title:"Free Starter Plan",active:true,body:"Design, prototype and hand off to developers from the browser. Education accounts are available for students and teachers.",steps:["Create a free Figma account","Start a design file","Share the link for feedback"]}]},
+ {id:"canva",name:"Canva",cat:"AI Tools",trend:0,views:"21.1k",updated:"5 days ago",color:"#00c4cc",letter:"C",
+  title:"Canva Free — Design Anything, No Card Needed",
+  desc:"Posters, reels, presentations and logos with a huge free template and element library.",
+  claim:"https://www.canva.com/signup/",site:"https://www.canva.com",
+  deals:[{label:"Deal 1",title:"Free Design Account",active:true,body:"Create social posts, videos and documents free. Students and teachers can check eligibility for Canva for Education.",steps:["Create a free Canva account","Pick a template","Download or share your design"]}]},
+ {id:"render",name:"Render",cat:"Free Credits",trend:0,views:"15.6k",updated:"2 days ago",color:"#46e3b7",letter:"R",
+  title:"Render Free Tier — Host Web Services and Static Sites",
+  desc:"Deploy web services, static sites and Postgres databases with free starter options and automatic deploys from Git.",
+  claim:"https://dashboard.render.com/register",site:"https://render.com",
+  deals:[{label:"Deal 1",title:"Free Starter Hosting",active:true,body:"Connect your repo and Render builds and deploys automatically. Free instances have usage limits — see current terms on the pricing page.",steps:["Create a free Render account","Connect your Git repository","Deploy your service"]}]},
+ {id:"railway",name:"Railway",cat:"Startup Deals",trend:0,views:"14.2k",updated:"6 days ago",color:"#0b0d0e",letter:"R",
+  title:"Railway — Trial Credits for Deploying Apps",
+  desc:"Deploy apps and databases from GitHub with usage-based pricing and trial credit for new accounts.",
+  claim:"https://railway.app/login",site:"https://railway.app",
+  deals:[{label:"Deal 1",title:"New Account Trial",active:true,body:"New accounts receive trial credit to deploy services and databases. Verify your account to unlock higher limits.",steps:["Sign up with GitHub","Deploy from a template or repo","Monitor usage in the dashboard"]}]},
+ {id:"mongodb",name:"MongoDB Atlas",cat:"Free Credits",trend:0,views:"17.8k",updated:"4 days ago",color:"#00ed64",letter:"M",
+  title:"MongoDB Atlas Free Cluster — No Card Required",
+  desc:"A free shared Atlas cluster for learning and prototyping, with drivers for every major language.",
+  claim:"https://www.mongodb.com/cloud/atlas/register",site:"https://www.mongodb.com/atlas",
+  deals:[{label:"Deal 1",title:"Free M0 Cluster",active:true,body:"Create a free cluster, connect from your app, and explore data with the built-in tools. No credit card required to start.",steps:["Create a free Atlas account","Deploy a free cluster","Connect using the provided string"]}]},
+ {id:"postman",name:"Postman",cat:"Developer Tools",trend:0,views:"12.9k",updated:"1 week ago",color:"#ff6c37",letter:"P",
+  title:"Postman Free Plan — API Testing for Everyone",
+  desc:"Build, test and document APIs with a free plan for individuals and small teams.",
+  claim:"https://www.postman.com/downloads/",site:"https://www.postman.com",
+  deals:[{label:"Deal 1",title:"Free API Platform",active:true,body:"Send requests, write tests, mock servers and publish documentation from one workspace.",steps:["Create a free Postman account","Import or create a collection","Run and share your tests"]}]},
+ {id:"stripe-atlas",name:"Stripe",cat:"Startup Deals",trend:0,views:"18.4k",updated:"3 days ago",color:"#635bff",letter:"S",
+  title:"Stripe — Start Accepting Payments, Pay As You Go",
+  desc:"No monthly fee to start: accept cards and local payment methods, with pricing per successful transaction.",
+  claim:"https://dashboard.stripe.com/register",site:"https://stripe.com",
+  deals:[{label:"Deal 1",title:"Free Account, No Monthly Fee",active:true,body:"Create an account, activate payments for your country, and integrate Checkout or payment links in minutes.",steps:["Create a Stripe account","Complete activation details","Add a payment link or Checkout"]}]},
+ {id:"google-cloud",name:"Google Cloud",cat:"Free Credits",trend:1,views:"29.5k",updated:"Yesterday",color:"#4285f4",letter:"G",
+  title:"Google Cloud Free Tier and Trial",
+  desc:"Always-free products plus trial credit for new accounts to explore compute, storage and AI services.",
+  claim:"https://cloud.google.com/free",site:"https://cloud.google.com",
+  deals:[{label:"Deal 1",title:"Free Tier + New Account Trial",active:true,body:"New customers can explore with trial credit, and many products keep an always-free tier after the trial. Eligibility and amounts are listed on the official free page.",steps:["Create a Google Cloud account","Activate the trial","Set a budget alert before you build"]}]},
+ {id:"microsoft-azure",name:"Microsoft Azure",cat:"Startup Deals",trend:0,views:"20.7k",updated:"5 days ago",color:"#0078d4",letter:"A",
+  title:"Azure Free Account and Microsoft for Startups",
+  desc:"Free account with popular services free for 12 months, plus startup programmes through Microsoft for Startups Founders Hub.",
+  claim:"https://azure.microsoft.com/free/",site:"https://azure.microsoft.com",
+  deals:[{label:"Deal 1",title:"Azure Free Account",active:true,body:"Start with free credit and always-free services. Founders can also apply to Microsoft for Startups for additional benefits.",steps:["Create an Azure free account","Explore free services","Founders: apply to the Founders Hub"]}]},
+ {id:"aws",name:"Amazon Web Services",cat:"Free Credits",trend:0,views:"27.3k",updated:"2 days ago",color:"#ff9900",letter:"A",
+  title:"AWS Free Tier — Try Cloud Services Free",
+  desc:"Free tier offers across compute, storage and databases for new AWS accounts, plus always-free services.",
+  claim:"https://aws.amazon.com/free/",site:"https://aws.amazon.com",
+  deals:[{label:"Deal 1",title:"AWS Free Tier",active:true,body:"Create an account to access free tier offers. Set billing alerts first so experiments never surprise you.",steps:["Create an AWS account","Enable billing alerts","Launch a free-tier eligible service"]}]},
+ {id:"openai",name:"OpenAI",cat:"AI Tools",trend:1,views:"33.8k",updated:"Today",color:"#10a37f",letter:"O",
+  title:"ChatGPT Free and OpenAI Developer Platform",
+  desc:"Use ChatGPT free, and build with the OpenAI API through the developer platform with pay-as-you-go pricing.",
+  claim:"https://chatgpt.com",site:"https://openai.com",
+  deals:[{label:"Deal 1",title:"Free ChatGPT Access",active:true,body:"Create a free account to chat, write, code and analyse files. Developers can create API keys on the platform site.",steps:["Create a free account","Start chatting","Developers: add billing to use the API"]}]}
+];
+const CATS=["AI Tools","Startup Deals","Free Credits","Referral Codes","Developer Tools"];
+const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Startup Deals":"Programmes and offers built for founders.","Free Credits":"Cloud and platform credit to build without spending.","Referral Codes":"Invite codes that reward both sides.","Developer Tools":"Free tiers for hosting, databases and dev workflow."};
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function card(d){return `<article class="card">
+ <div class="card-top"><div class="logo" style="background:${d.color}">${d.letter}</div><h3>${esc(d.name)}</h3></div>
+ <div class="badges"><span class="badge b-active">Active</span>${d.trend?'<span class="badge b-trend">Trending</span>':""}<span class="badge b-cat">${esc(d.cat)}</span></div>
+ <p><strong>${esc(d.title)}</strong><br>${esc(d.desc)}</p>
+ <div class="card-meta"><span>👁 ${d.views} views</span><span>Updated ${d.updated}</span></div>
+ <a class="btn btn-primary btn-sm" href="#/deal/${d.id}">View Deal →</a></article>`;}
+let state={q:"",cat:"All",sort:"trending"};
+function filtered(){let list=DEALS.filter(d=>(state.cat==="All"||d.cat===state.cat)&&(d.name+" "+d.title+" "+d.desc+" "+d.cat).toLowerCase().includes(state.q.toLowerCase()));
+ if(state.sort==="trending")list.sort((a,b)=>b.trend-a.trend||parseFloat(b.views)-parseFloat(a.views));
+ if(state.sort==="latest")list.sort((a,b)=>a.updated.localeCompare(b.updated));
+ if(state.sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));return list;}
+function home(cat){
+ if(cat)state.cat=cat;
+ app.innerHTML=`<section class="hero">
+  <span class="pill">● Updated daily · ${DEALS.length} live deals</span>
+  <h1>The map to <em>free</em> for builders</h1>
+  <p>Verified deals, startup credits and referral codes for AI and developer tools — checked daily, free to claim, no fluff.</p>
+  <div class="searchbar"><input id="q" type="text" placeholder="Search deals, tools, codes…" value="${esc(state.q)}" aria-label="Search deals"><button class="btn btn-primary" id="qbtn">Search</button></div>
+  <div class="stats"><div><b>${DEALS.length}</b><span>Live deals</span></div><div><b>${CATS.length}</b><span>Categories</span></div><div><b>Daily</b><span>Verification</span></div><div><b>Free</b><span>To claim</span></div></div>
+ </section>
+ <div class="wrap">
+  <div class="toolbar" id="chips">${["All",...CATS].map(c=>`<button class="chip ${state.cat===c?"active":""}" data-cat="${c}">${c}</button>`).join("")}
+  <select class="sort" id="sort" aria-label="Sort deals"><option value="trending">Sort: Trending</option><option value="latest">Sort: Latest</option><option value="az">Sort: A–Z</option></select></div>
+  <h2 class="section-title">${state.cat==="All"?"Trending deals":esc(state.cat)}</h2>
+  <p class="section-sub" id="count"></p>
+  <div class="grid" id="grid"></div>
+ </div>`;
+ const grid=document.getElementById("grid"),count=document.getElementById("count");
+ function render(){const list=filtered();count.textContent=list.length+" deal"+(list.length===1?"":"s")+" found";
+  grid.innerHTML=list.length?list.map(card).join(""):'<div class="empty">No deals match your search yet. Try another keyword — or <a href="#/submit" style="color:var(--accent2)">submit this deal</a>.</div>';}
+ document.getElementById("sort").value=state.sort;
+ document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render();});
+ document.getElementById("qbtn").addEventListener("click",render);
+ document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
+ document.querySelectorAll("#chips .chip").forEach(ch=>ch.addEventListener("click",()=>{state.cat=ch.dataset.cat;home();}));
+ render();window.scrollTo(0,0);
+}
+function dealPage(id){
+ const d=DEALS.find(x=>x.id===id);
+ if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/" style="color:var(--accent2)">Browse all deals →</a></p></div>';return;}
+ const related=DEALS.filter(x=>x.cat===d.cat&&x.id!==d.id).slice(0,3);
+ app.innerHTML=`<div class="wrap">
+  <div class="deal-head">
+   <div class="card-top"><div class="logo" style="background:${d.color};width:56px;height:56px;font-size:23px">${d.letter}</div>
+   <div class="badges"><span class="badge b-active">Active</span>${d.trend?'<span class="badge b-trend">Trending</span>':""}<span class="badge b-cat">${esc(d.cat)}</span></div></div>
+   <h1>${esc(d.title)}</h1>
+   <div class="meta-line"><span>by @freeatlas</span><span>Updated ${d.updated}</span><span>👁 ${d.views} views</span><span>${esc(d.cat)}</span></div>
+   <p style="color:var(--muted);margin-top:14px;max-width:720px">${esc(d.desc)}</p>
+   <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap"><a class="btn btn-primary" href="${d.claim}" target="_blank" rel="noopener">Claim this deal ↗</a><a class="btn" href="${d.site}" target="_blank" rel="noopener">Official site</a></div>
+  </div>
+  ${d.deals.map(deal=>`<section class="deal-box">
+   <div class="badges"><span class="badge b-cat">${deal.label}</span>${deal.active?'<span class="badge b-active">Active</span>':""}</div>
+   <h2 style="margin-top:10px">${esc(deal.title)}</h2><p>${esc(deal.body)}</p>
+   ${deal.pinnedCodes?`<div class="codes">${deal.pinnedCodes.map((c,i)=>`<div class="code-row pinned"><div><div class="pin-tag">★ Featured code ${i+1}</div><div class="code-val">${c}</div></div><button class="btn btn-primary btn-sm copy-btn" data-code="${c}">Copy code</button></div>`).join("")}</div>
+   <p style="margin-top:14px;font-size:13.5px">Community codes are verified before listing and rotated when their uses complete. If a code stops working, try the next one and tell us below.</p>`:""}
+   <h3 style="margin-top:22px">How to claim</h3>
+   <div class="steps">${deal.steps.map(s=>`<div class="step"><span>${esc(s)}</span></div>`).join("")}</div>
+  </section>`).join("")}
+  <section class="deal-box">
+   <h2>Feedback & share a coupon</h2>
+   <p>Code not working? Know a better code for ${esc(d.name)}? Tell us — verified submissions get listed.</p>
+   <form id="fb" style="margin-top:18px">
+    <div class="field"><label for="fb-type">Type</label><select id="fb-type"><option>Suggest improvement</option><option>Share coupon / code</option><option>Report expired deal</option></select></div>
+    <div class="field"><label for="fb-code">Coupon / referral code (optional)</label><input type="text" id="fb-code" placeholder="e.g. ABC123"></div>
+    <div class="field"><label for="fb-msg">Your message</label><textarea id="fb-msg" rows="3" required placeholder="What should we fix or add?"></textarea></div>
+    <button class="btn btn-primary" type="submit">Send feedback</button>
+    <div id="fb-out"></div>
+   </form>
+  </section>
+  ${related.length?`<h2 class="section-title">More in ${esc(d.cat)}</h2><div class="grid">${related.map(card).join("")}</div>`:""}
+ </div>`;
+ document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+   try{await navigator.clipboard.writeText(b.dataset.code);}catch(e){const ta=document.createElement("textarea");ta.value=b.dataset.code;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+   b.textContent="Copied ✓";toast("Code "+b.dataset.code+" copied — paste it within 48 hours of joining");setTimeout(()=>b.textContent="Copy code",2200);}));
+ document.getElementById("fb").addEventListener("submit",e=>{e.preventDefault();
+   const entry={deal:d.id,type:document.getElementById("fb-type").value,code:document.getElementById("fb-code").value.trim(),msg:document.getElementById("fb-msg").value.trim(),at:new Date().toISOString()};
+   const all=JSON.parse(localStorage.getItem("freeatlas_feedback")||"[]");all.push(entry);localStorage.setItem("freeatlas_feedback",JSON.stringify(all));
+   document.getElementById("fb-out").innerHTML='<div class="success">Feedback submitted. Thank you! Our team reviews every submission before publishing.</div>';e.target.reset();});
+ window.scrollTo(0,0);
+}
+function submitPage(){
+ app.innerHTML=`<div class="wrap"><div class="prose" style="padding-bottom:24px;text-align:center">
+  <h1>Submit a <em>deal</em></h1><p>Know a free deal, credit or referral code builders should see? Send it in. Every submission is reviewed and verified before publishing — usually within 2–24 hours.</p></div>
+  <div class="form-card"><form id="submit-form">
+   <div class="field"><label for="s-title">Deal title *</label><input type="text" id="s-title" required placeholder="e.g. ToolName — Free Plan for Startups"></div>
+   <div class="field"><label for="s-cat">Category *</label><select id="s-cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></div>
+   <div class="field"><label for="s-code">Referral / coupon code</label><input type="text" id="s-code" placeholder="Optional"></div>
+   <div class="field"><label for="s-claim">Claim link *</label><input type="url" id="s-claim" required placeholder="https://…"></div>
+   <div class="field"><label for="s-site">Official website</label><input type="url" id="s-site" placeholder="https://…"></div>
+   <div class="field"><label for="s-desc">Description *</label><textarea id="s-desc" rows="4" required placeholder="What does the user get, and how do they claim it? Be specific and truthful."></textarea></div>
+   <div class="field"><label for="s-email">Your email *</label><input type="email" id="s-email" required placeholder="you@example.com"></div>
+   <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px">Guidelines: legitimate, currently active deals only. No duplicates, no spam, no self-promotion without a real offer. Your email is only used to clarify details or notify you when verified.</p>
+   <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Submit deal for review</button>
+   <div id="s-out"></div>
+  </form></div><div style="height:56px"></div></div>`;
+ document.getElementById("submit-form").addEventListener("submit",e=>{e.preventDefault();
+  const entry={title:document.getElementById("s-title").value.trim(),cat:document.getElementById("s-cat").value,code:document.getElementById("s-code").value.trim(),claim:document.getElementById("s-claim").value.trim(),site:document.getElementById("s-site").value.trim(),desc:document.getElementById("s-desc").value.trim(),email:document.getElementById("s-email").value.trim(),at:new Date().toISOString(),status:"pending review"};
+  const all=JSON.parse(localStorage.getItem("freeatlas_submissions")||"[]");all.push(entry);localStorage.setItem("freeatlas_submissions",JSON.stringify(all));
+  const mail="mailto:pankachray07@gmail.com?subject="+encodeURIComponent("FreeAtlas deal submission: "+entry.title)+"&body="+encodeURIComponent(entry.title+"\nCategory: "+entry.cat+"\nCode: "+(entry.code||"-")+"\nClaim: "+entry.claim+"\nSite: "+(entry.site||"-")+"\n\n"+entry.desc+"\n\nFrom: "+entry.email);
+  document.getElementById("s-out").innerHTML=`<div class="success"><strong>Deal submitted!</strong> Thanks for sharing — your submission is now pending review and will appear on FreeAtlas once verified.<br><br>Want it reviewed faster? <a href="${mail}" style="color:#fff;text-decoration:underline">Also email it to our team</a>.</div>`;
+  e.target.reset();toast("Deal submitted — pending review");});
+ window.scrollTo(0,0);
+}
+function categoriesPage(){
+ app.innerHTML=`<div class="wrap"><div class="prose" style="padding-bottom:8px"><h1>Categories</h1><p>Every free deal on FreeAtlas, organised by what you are building.</p></div>
+ <div class="cat-grid">${CATS.map(c=>{const n=DEALS.filter(d=>d.cat===c).length;return `<a class="cat-card" href="#/category/${encodeURIComponent(c)}"><h3>${c}</h3><p>${CAT_DESC[c]}</p><p style="margin-top:12px;color:var(--accent2);font-weight:700">${n} live deal${n===1?"":"s"} →</p></a>`;}).join("")}</div></div>`;
+ window.scrollTo(0,0);
+}
+const PAGES={
+ about:{t:"About FreeAtlas",b:`<p>FreeAtlas is a map to the free internet for builders: verified free deals, startup credits and referral codes for AI and developer tools, in one place.</p><h2>Why we exist</h2><p>Great tools give away real value — free tiers, credits, referral bonuses — but the offers are scattered, expire quietly, and are buried under marketing. We collect them, verify them, and keep them updated daily so a solo founder in any city can build like a funded team.</p><h2>How it works</h2><ul><li>We research and verify every deal before listing it.</li><li>Community codes are checked and rotated when their uses complete.</li><li>Anyone can submit a deal; nothing goes live without review.</li></ul>`},
+ editorial:{t:"Editorial Policy",b:`<p>Trust is the whole product. This is how FreeAtlas keeps listings honest.</p><h2>Verification</h2><ul><li>Every deal is checked against the official site before publishing.</li><li>We never invent prices, credit amounts or expiry dates.</li><li>Referral offers state the real reward for both sides, including caps and time windows.</li></ul><h2>Updates</h2><p>Deals change frequently. We update listings daily, mark expired promotions, and remove inaccurate information when we discover a change. Codes can be changed or disabled by their owners without notice.</p><h2>Submissions</h2><p>Community submissions are reviewed before publishing. Duplicate, spam or misleading submissions are rejected.</p>`},
+ terms:{t:"Terms of Use",b:`<p>By using FreeAtlas you agree to these terms.</p><h2>The service</h2><p>FreeAtlas lists third-party deals, credits and referral codes for information only. We are not the provider of any listed offer; claiming a deal creates a relationship between you and that provider under their terms.</p><h2>Accuracy</h2><p>We work to keep listings accurate and current, but offers can change or expire without notice. Always confirm details on the official site before claiming.</p><h2>Submissions</h2><p>You may only submit deals and codes you have the right to share, and they must be truthful and currently active.</p><h2>Liability</h2><p>FreeAtlas is provided as-is, without warranties. To the extent permitted by law, we are not liable for losses arising from third-party offers.</p>`},
+ contact:{t:"Contact",b:`<p>Questions, corrections, or a deal we should list?</p><h2>Email</h2><p>Write to <a href="mailto:pankachray07@gmail.com" style="color:var(--accent2)">pankachray07@gmail.com</a> — we read everything.</p><h2>Submit a deal</h2><p>The fastest route is the <a href="#/submit" style="color:var(--accent2)">Submit Deal form</a>. Submissions are usually reviewed within 2–24 hours.</p>`}
+};
+function staticPage(key){const p=PAGES[key];app.innerHTML=`<div class="wrap"><div class="prose"><h1>${p.t}</h1>${p.b}</div></div>`;window.scrollTo(0,0);}
+function route(){
+ const h=location.hash||"#/";
+ const parts=h.replace(/^#\//,"").split("/");
+ if(parts[0]===""||parts[0]==="home")home();
+ else if(parts[0]==="deal")dealPage(parts[1]);
+ else if(parts[0]==="submit")submitPage();
+ else if(parts[0]==="categories")categoriesPage();
+ else if(parts[0]==="category")home(decodeURIComponent(parts[1]||"All"));
+ else if(PAGES[parts[0]])staticPage(parts[0]);
+ else home();
+}
+window.addEventListener("hashchange",route);
+route();

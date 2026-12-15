@@ -1111,6 +1111,7 @@ function _hydrate(d){
   return d;
 }
 async function loadCatalogue(){
+  document.body.classList.add("catalogue-loading");
   try{
     const r=await fetch("deals.json");
     if(!r.ok)throw new Error("HTTP "+r.status);
@@ -1145,8 +1146,10 @@ async function loadCatalogue(){
     const ckq=document.getElementById("ck-q");
     if(ckq)ckq.placeholder=`Search ${DEALS.length.toLocaleString()} deals, brands, categories...`;
     buildChrome();route();
+    document.body.classList.remove("catalogue-loading");
     return {added,skipped,total:DEALS.length};
   }catch(e){
+    document.body.classList.remove("catalogue-loading");
     /* API/CDN down: curated catalogue keeps rendering */
     return {added:0,skipped:0,total:DEALS.length,error:String(e)};
   }

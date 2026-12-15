@@ -13,6 +13,26 @@ const CATALOGUE_KEY="catalogue:v1";
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const PALETTE=["#2563eb","#0e9f5a","#7c3aed","#ea580c","#0891b2","#db2777","#4d7c0f","#b45309"];
 function hostOf(u){try{const h=new URL(u).hostname;return h.replace(/^www\./,"");}catch{return "";}}
+const GENERIC_HOSTS=new Set(["github.com","gitlab.com","bitbucket.org","sourceforge.net","tally.so","typeform.com","forms.gle","docs.google.com","calendly.com","linkedin.com","producthunt.com","gumroad.com","lemonsqueezy.com","airtable.com","stripe.com","docker.com","notion.site","medium.com","youtube.com","x.com","twitter.com","apps.apple.com","play.google.com","chromewebstore.google.com","marketplace.visualstudio.com","npmjs.com","pypi.org","hub.docker.com"]);
+const normName=v=>String(v||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function isGenericDomain(domain,name){
+  if(!domain||!GENERIC_HOSTS.has(domain))return false;
+  return normName(domain.split(".")[0])!==normName(name);
+}
+function fixDomains(deals){
+  const best=new Map();
+  for(const d of deals){
+    if(!d.domain||isGenericDomain(d.domain,d.name))continue;
+    const k=normName(d.name);if(!best.has(k))best.set(k,new Map());
+    const m=best.get(k);m.set(d.domain,(m.get(d.domain)||0)+1);
+  }
+  for(const d of deals){
+    if(isGenericDomain(d.domain,d.name)){
+      const m=best.get(normName(d.name));
+      d.domain=m?[...m.entries()].sort((a,b)=>b[1]-a[1])[0][0]:"";
+    }
+  }
+}
 function topicOf(r){
   const text=(r.provider+" "+r.name).toLowerCase();
   const cat=r.category_label||"";
@@ -68,6 +88,7 @@ function transformDataset(data){
       more:perProvider[r.provider_slug]||1, views:"0", clicks:"0", source:"startupperks"
     };
   });
+  fixDomains(deals);
   deals.sort((a,b)=>(b.verified||"").localeCompare(a.verified||"")||b.valueUsd-a.valueUsd);
   const topics={},categories={};
   for(const d of deals){topics[d.topic]=(topics[d.topic]||0)+1;

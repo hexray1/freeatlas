@@ -267,3 +267,13 @@ html[data-theme="dark"] .error-box{background:#2a1215;color:#fca5a5;border-color
 .admin-row p{color:var(--grey);font-size:14px}
 .admin-actions{display:flex;gap:8px;flex:none}
 .admin-actions button{background:var(--pill);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;height:fit-content}
+
+/* Logo.dev brand logos */
+.logo-tile{position:relative}
+.logo-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:7px;box-sizing:border-box;border-radius:inherit}
+.logo-tile.sm img{padding:4px}
+.logo-tile.xs img{padding:3px}
+.logo-tile.lg img{padding:9px}
+.chip-with-logo{display:inline-flex;align-items:center;gap:9px}
+.chip-logo{width:22px;height:22px;border-radius:50%;object-fit:contain;background:#fff;flex:none}
+.copyright a{color:inherit;text-decoration:underline}

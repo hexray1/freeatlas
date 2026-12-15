@@ -109,7 +109,37 @@ const DEALS = [
   title:"ChatGPT Free and OpenAI Developer Platform",
   desc:"Use ChatGPT free, and build with the OpenAI API through the developer platform with pay-as-you-go pricing.",
   claim:"https://chatgpt.com",site:"https://openai.com",
-  deals:[{label:"Deal 1",title:"Free ChatGPT Access",active:true,body:"Create a free account to chat, write, code and analyse files. Developers can create API keys on the platform site.",steps:["Create a free account","Start chatting","Developers: add billing to use the API"]}]}
+  deals:[{label:"Deal 1",title:"Free ChatGPT Access",active:true,body:"Create a free account to chat, write, code and analyse files. Developers can create API keys on the platform site.",steps:["Create a free account","Start chatting","Developers: add billing to use the API"]}]},
+ {id:"gemini",name:"Google Gemini",cat:"AI Tools",trend:1,views:"30.2k",updated:"Today",color:"#4796e3",letter:"G",
+  title:"Google Gemini — Free AI Assistant",
+  desc:"Chat, write, code and create images with Google's AI assistant on the free plan.",
+  claim:"https://gemini.google.com",site:"https://gemini.google.com",
+  deals:[{label:"Deal 1",title:"Free Gemini Access",active:true,body:"Sign in with a Google account to use Gemini free. Paid plans add higher limits and advanced models.",steps:["Open Gemini and sign in","Start a conversation","Explore image and writing tools"]}]},
+ {id:"deepl",name:"DeepL",cat:"AI Tools",trend:0,views:"13.7k",updated:"3 days ago",color:"#0f2b46",letter:"D",
+  title:"DeepL — Free AI Translation and Writing",
+  desc:"Translate text and documents and polish writing with DeepL's free tools; developers get a free API tier.",
+  claim:"https://www.deepl.com/translator",site:"https://www.deepl.com",
+  deals:[{label:"Deal 1",title:"Free Translator and Write",active:true,body:"Use the translator and DeepL Write free in the browser. The API Developer plan includes a monthly free character allowance — check current limits on the official site.",steps:["Open DeepL Translator","Paste your text","Developers: create an API account"]}]},
+ {id:"jotform",name:"Jotform",cat:"Startup Deals",trend:0,views:"11.4k",updated:"4 days ago",color:"#ff6100",letter:"J",
+  title:"Jotform Free Starter Plan — Forms for Everyone",
+  desc:"Build forms, surveys and payments with a permanent free Starter plan; students can apply for education offers.",
+  claim:"https://www.jotform.com/signup/",site:"https://www.jotform.com",
+  deals:[{label:"Deal 1",title:"Free Starter Plan",active:true,body:"Create forms with templates, collect responses and accept payments. Education discounts are available for eligible students.",steps:["Create a free account","Pick a form template","Share your form link"]}]},
+ {id:"trello",name:"Trello",cat:"Developer Tools",trend:0,views:"16.1k",updated:"5 days ago",color:"#0052cc",letter:"T",
+  title:"Trello Free Plan — Boards for Every Project",
+  desc:"Organise work with boards, lists and cards on Trello's free plan, with trials of Premium for teams.",
+  claim:"https://trello.com/signup",site:"https://trello.com",
+  deals:[{label:"Deal 1",title:"Free Boards Plan",active:true,body:"Unlimited cards and members on free boards, with automation basics included. Students and nonprofits can check Atlassian discount programmes.",steps:["Create a free Trello account","Create your first board","Invite your team"]}]},
+ {id:"elevenlabs",name:"ElevenLabs",cat:"AI Tools",trend:1,views:"25.6k",updated:"Yesterday",color:"#111",letter:"E",
+  title:"ElevenLabs — Free AI Voice Generation",
+  desc:"Generate realistic AI speech and voiceovers with a free starter allowance every month.",
+  claim:"https://elevenlabs.io/sign-up",site:"https://elevenlabs.io",
+  deals:[{label:"Deal 1",title:"Free Voice Starter",active:true,body:"Create a free account to generate speech from text and try voice cloning features within free limits.",steps:["Create a free account","Type your script","Generate and download audio"]}]},
+ {id:"unity",name:"Unity",cat:"Startup Deals",trend:0,views:"14.9k",updated:"6 days ago",color:"#222c37",letter:"U",
+  title:"Unity Student Plan — Free for Students",
+  desc:"Students get free access to Unity tools and learning resources with verification.",
+  claim:"https://unity.com/products/unity-student",site:"https://unity.com",
+  deals:[{label:"Deal 1",title:"Free Student Access",active:true,body:"Verified students receive Unity editor access, assets and cloud tools for learning game development.",steps:["Create a Unity account","Verify student status","Download Unity Hub"]}]}
 ];
 const CATS=["AI Tools","Startup Deals","Free Credits","Referral Codes","Developer Tools"];
 const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Startup Deals":"Programmes and offers built for founders.","Free Credits":"Cloud and platform credit to build without spending.","Referral Codes":"Invite codes that reward both sides.","Developer Tools":"Free tiers for hosting, databases and dev workflow."};
@@ -139,7 +169,9 @@ function home(cat){
  <div class="wrap">
   <div class="toolbar" id="chips">${["All",...CATS].map(c=>`<button class="chip ${state.cat===c?"active":""}" data-cat="${c}">${c}</button>`).join("")}
   <select class="sort" id="sort" aria-label="Sort deals"><option value="trending">Sort: Trending</option><option value="latest">Sort: Latest</option><option value="az">Sort: A–Z</option></select></div>
-  <h2 class="section-title">${state.cat==="All"?"Trending deals":esc(state.cat)}</h2>
+  ${state.cat==="All"&&!state.q?`<h2 class="section-title">✨ Deals in spotlight</h2><p class="section-sub">Hand-picked by the FreeAtlas team · Last updated today</p><div class="grid" style="padding-bottom:8px">${DEALS.filter(d=>d.trend).slice(0,3).map(card).join("")}</div>
+  <h2 class="section-title">🆕 New arrivals</h2><p class="section-sub">Freshly verified additions to the atlas</p><div class="grid" style="padding-bottom:8px">${DEALS.slice(-3).map(card).join("")}</div>
+  <h2 class="section-title">🔥 Trending deals</h2>`:`<h2 class="section-title">${esc(state.cat)}</h2>`}
   <p class="section-sub" id="count"></p>
   <div class="grid" id="grid"></div>
  </div>`;

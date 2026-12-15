@@ -30,6 +30,7 @@ async function listPrefix(env,prefix){
   }while(cursor);
   return out.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
 }
+
 export default {
   async fetch(req,env){
     const url=new URL(req.url); const path=url.pathname;
@@ -76,6 +77,7 @@ export default {
           return json(req,{ok:true,deal,event,count:next});
         }
       }
+
       if(path.startsWith("/admin/")){
         if(!env.ADMIN_TOKEN||req.headers.get("X-Admin-Token")!==env.ADMIN_TOKEN) return json(req,{ok:false,error:"Unauthorized"},401);
         if(path==="/admin/list"&&req.method==="GET"){

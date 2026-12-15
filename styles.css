@@ -277,3 +277,57 @@ html[data-theme="dark"] .error-box{background:#2a1215;color:#fca5a5;border-color
 .chip-with-logo{display:inline-flex;align-items:center;gap:9px}
 .chip-logo{width:22px;height:22px;border-radius:50%;object-fit:contain;background:#fff;flex:none}
 .copyright a{color:inherit;text-decoration:underline}
+
+/* line icons */
+.ico{width:20px;height:20px;flex:none;vertical-align:-4px;color:#64748b}
+.ico-sm{width:15px;height:15px;vertical-align:-2.5px}
+.ico-xs{width:12px;height:12px;vertical-align:-1.5px}
+.ico-lg{width:22px;height:22px}
+.ico-brand{width:23px;height:23px;color:var(--blue);stroke-width:2}
+.brand-mark{display:inline-flex;align-items:center;color:var(--blue);transform:none}
+.side-item .s-ico{display:inline-flex;align-items:center;justify-content:center;width:22px}
+.side-item .s-ico .ico{color:#64748b}
+html[data-theme="dark"] .side-item .s-ico .ico{color:#94a3b8}
+.brand-row .moon{display:inline-flex;align-items:center}
+.brand-row .moon .ico{color:#475569}
+html[data-theme="dark"] .brand-row .moon .ico{color:#cbd5e1}
+.drawer-search .ds-ico{display:inline-flex;align-items:center}
+.drawer-search button{display:flex;align-items:center;justify-content:center}
+.drawer-search button .ico{color:#fff}
+.drawer-close{display:inline-flex;align-items:center}
+.nav-drawer-head{display:flex;align-items:center;gap:10px}
+.nav-item .n-ico{display:inline-flex;align-items:center;justify-content:center;width:24px}
+.nav-submit{display:flex;align-items:center;gap:10px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center}
+.icon-btn .ico{color:var(--ink2)}
+.ts-ico{display:inline-flex;align-items:center}
+.top-nav a{display:inline-flex;align-items:center;gap:6px}
+.top-nav .ico{color:#64748b}
+.top-nav .expiring-link .ico{color:var(--red)}
+.section-head .s-ico{display:inline-flex;align-items:center}
+.show-all{display:inline-flex;align-items:center;gap:5px}
+.rv-m{display:inline-flex;align-items:center;gap:5px}
+.rv-expires{display:inline-flex;align-items:center;gap:5px}
+.rv-expires .ico{color:var(--red)}
+.sp-label{display:flex;align-items:center;gap:6px}
+.code-pill .ico{color:var(--grey)}
+.claim-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.claim-pill .ico{color:#fff}
+.editors-pick{display:inline-flex;align-items:center;gap:5px}
+.editors-pick .ico{color:#fff}
+.page-btn .ico{color:var(--ink2)}
+.stay h3 .ico{color:var(--ink2)}
+.byline .ico{color:var(--grey)}
+.meta-dot{display:inline-flex;align-items:center;gap:6px}
+.meta-dot .dot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block}
+.code-note .ico{color:#b45309}
+.cat-card h3{display:flex;align-items:center;gap:10px}
+.cat-card h3 .ico{color:#64748b}
+.footer-social a{display:inline-flex;align-items:center}
+.footer-social .ico{color:var(--ink2)}
+.aff-link{display:inline-flex;align-items:center;gap:6px}
+.more-pill{display:inline-flex;align-items:center;gap:6px}
+.copy-btn,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn .ico{color:currentColor}
+.share-row a,.share-row button{display:inline-flex;align-items:center;gap:6px}
+.side-card h3{display:flex;align-items:center;gap:8px}

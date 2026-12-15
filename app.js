@@ -95,7 +95,7 @@ const DEALS = [
   desc:"Always-free products plus trial credit for new accounts to explore compute, storage and AI services.",
   claim:"https://cloud.google.com/free",site:"https://cloud.google.com",
   deals:[{label:"Deal 1",title:"Free Tier + New Account Trial",active:true,body:"New customers can explore with trial credit, and many products keep an always-free tier after the trial. Eligibility and amounts are listed on the official free page.",steps:["Create a Google Cloud account","Activate the trial","Set a budget alert before you build"]}]},
- {id:"microsoft-azure",name:"Microsoft Azure",cat:"Startup Deals",trend:0,views:"20.7k",updated:"5 days ago",color:"#0078d4",letter:"A",
+ {id:"microsoft-azure",name:"Microsoft Azure",cat:"Startup Deals",trend:0,views:"20.7k",updated:"5 days ago",color:"#0078d4",letter:"M",
   title:"Azure Free Account and Microsoft for Startups",
   desc:"Free account with popular services free for 12 months, plus startup programmes through Microsoft for Startups Founders Hub.",
   claim:"https://azure.microsoft.com/free/",site:"https://azure.microsoft.com",
@@ -576,6 +576,8 @@ function buildChrome(){
   <p class="copyright">© 2026 FreeAtlas. · Logos provided by <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a><br>Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
  </div>`;
  const overlay=document.getElementById("overlay");
+ if(window.__chromeBound){const ds0=document.getElementById("drawer-search");if(ds0&&!ds0.dataset.bound){ds0.dataset.bound=1;ds0.addEventListener("submit",e=>{e.preventDefault();const q=ds0.querySelector("input").value.trim();document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));overlay.classList.remove("show");location.hash="#/search/"+encodeURIComponent(q);});}return;}
+ window.__chromeBound=true;
  const closeAll=()=>{document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));overlay.classList.remove("show");};
  document.getElementById("btn-menu").addEventListener("click",()=>{document.getElementById("drawer-left").classList.add("open");overlay.classList.add("show");});
  document.getElementById("btn-grid").addEventListener("click",()=>{document.getElementById("drawer-right").classList.add("open");overlay.classList.add("show");});
@@ -589,8 +591,8 @@ function buildChrome(){
  tq.addEventListener("keydown",e=>{if(e.key==="Enter"){location.hash="#/search/"+encodeURIComponent(tq.value.trim());}});
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();tq.focus();}});
 }
-function sectionHead(ico,title,tag,showHref,showLabel){
- return `<div class="section-head"><span class="s-ico">${ico}</span><h2>${title}</h2>${tag?`<span class="tag-new2">${tag}</span>`:""}${showHref?`<a class="show-all" href="${showHref}">${showLabel||"Show all"} ${ico("arrow","ico-sm")}</a>`:""}</div>`;
+function sectionHead(iconSvg,title,tag,showHref,showLabel){
+ return `<div class="section-head"><span class="s-ico">${iconSvg}</span><h2>${title}</h2>${tag?`<span class="tag-new2">${tag}</span>`:""}${showHref?`<a class="show-all" href="${showHref}">${showLabel||"Show all"} ${ico("arrow","ico-sm")}</a>`:""}</div>`;
 }
 function naRow(d,limited){
  return `<a class="na-row" href="#/deal/${d.id}">${logo(d)}
@@ -738,7 +740,7 @@ function dealPage(id){
   <div class="deal-layout"><div class="deal-main">
    <div class="deal-title-row">${logo(d,"lg")}
     <div><h1>${esc(d.title)}</h1>
-    <div class="byline">by <b>@freeatlas</b> · Updated ${d.updated} · ${ico("eye","ico-sm")} ${d.views} views · ${esc(d.cat)} · <span class="meta-dot"><span class="dot"></span> Active</span>${d.trend?' · <span class="tag tag-hot">Trending</span>':""}</div></div></div>
+    <div class="byline">by <b>@freeatlas</b> · Updated ${d.updated} · ${ico("eye","ico-sm")} ${d.views} catalogue views · ${esc(d.cat)} · <span class="meta-dot"><span class="dot"></span> Active</span>${d.trend?' · <span class="tag tag-hot">Trending</span>':""}</div></div></div>
    <div class="fact-grid">
     <div><span>Deal type</span><b>${esc(d.cat)}</b></div>
     <div><span>Eligibility</span><b>${isMuse?"New users · 18+":esc(d.eligibility||"See official terms")}</b></div>
@@ -781,7 +783,7 @@ function dealPage(id){
   </div>
   <aside class="deal-side">
    <div class="side-card">${logo(d,"lg")}
-    <h3>${esc(d.name)}</h3><p>${esc(d.cat)} · ${ico("eye","ico-sm")} ${d.views} views</p>
+    <h3>${esc(d.name)}</h3><p>${esc(d.cat)} · ${ico("eye","ico-sm")} ${d.views} catalogue views</p>
     <a class="btn btn-primary btn-block" href="${d.claim}" target="_blank" rel="noopener">Claim Deal ${ico("ext","ico-sm")}</a>
     <a class="btn btn-ghost btn-block" href="${d.site}" target="_blank" rel="noopener">Official site</a>
     <p class="fineprint">Always confirm the offer on the official site before claiming.</p></div>
@@ -876,7 +878,7 @@ function route(){
  else if(parts[0]==="expiring")listPage("Expiring Deals",{type:"expiring"});
  else if(parts[0]==="search"){state.q=decodeURIComponent(parts[1]||"");const tq=document.getElementById("top-q");if(tq)tq.value=state.q;home();}
  else if(PAGES[parts[0]])staticPage(parts[0]);
- else home();
+ else{app.innerHTML='<div class="wrap page-body"><div class="empty"><h1 class="page-title">Page not found</h1><p>That page does not exist on FreeAtlas.</p><p><a href="#/">Browse all deals</a> · <a href="#/brands">Browse Brands</a></p></div></div>';window.scrollTo(0,0);}
  if(parts[0]!=="search"&&state.q){state.q="";const tq=document.getElementById("top-q");if(tq)tq.value="";}
 }
 
@@ -983,7 +985,7 @@ dealPage=function(id){
     fetch(API+"/stats").then(r=>r.json()).then(j=>{
       const c=j.counters||{};
       document.getElementById("live-counts").textContent=
-       `Live on FreeAtlas: ${c[id+":view"]||0} views · ${c[id+":copy"]||0} code copies · ${c[id+":claim"]||0} claims (real counters, growing from today).`;
+       `Live counters (real-time, since launch): ${c[id+":view"]||0} views · ${c[id+":copy"]||0} code copies · ${c[id+":claim"]||0} claims. Catalogue views above are the listing total.`;
     }).catch(()=>{document.getElementById("live-counts").textContent="Live counters unavailable right now.";});
   }
   document.querySelectorAll(".deal-side a.btn-primary").forEach(a=>a.addEventListener("click",()=>track(id,"claim")));
@@ -1113,7 +1115,7 @@ function _hydrate(d){
 async function loadCatalogue(){
   document.body.classList.add("catalogue-loading");
   try{
-    const r=await fetch("deals.json");
+    let r;try{r=await fetch("/deals.json");if(!r.ok)throw new Error("HTTP "+r.status);}catch(e1){r=await fetch("/deals.json?retry=1");}
     if(!r.ok)throw new Error("HTTP "+r.status);
     const cat=await r.json();
     CATALOGUE_META=cat;
@@ -1156,6 +1158,6 @@ async function loadCatalogue(){
 }
 
 buildChrome();
-window.addEventListener("hashchange",route);
-route();
+window.addEventListener("hashchange",()=>{try{route();}catch(e){console.error(e);}});
+try{route();}catch(e){console.error(e);}
 loadCatalogue();

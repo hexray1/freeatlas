@@ -442,3 +442,14 @@ html[data-theme="dark"] .brand-count{background:#232f47}
  .radar-title{display:block}
  .radar-offer{flex:1 1 100%;text-align:left;white-space:normal;padding:2px 0 0 42px;font-size:13.5px;color:var(--grey)}
 }
+
+/* ---- gap-fix: subtopic chips, brand tools, moon button ---- */
+.moon{background:none;border:none;padding:6px;border-radius:999px;display:inline-flex;align-items:center;cursor:pointer}
+.moon:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.35)}
+.sub-chips{margin:18px 0 4px}
+.sub-chips .rv-pill{text-decoration:none;display:inline-flex;align-items:center}
+.brand-tools{display:flex;flex-wrap:wrap;gap:14px 22px;margin:20px 0 6px;align-items:center}
+.brand-tools label{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--ink2)}
+.brand-tools select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:600;background:#fff;color:var(--ink);outline:none;cursor:pointer}
+.brand-tools select:focus-visible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+html[data-theme="dark"] .brand-tools select{background:#131c2e;color:var(--ink)}

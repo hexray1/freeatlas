@@ -38,9 +38,10 @@ function catsOf(r){
   else if(b.includes("discount")||b.includes("partner"))cats.push("Discounts");
   else if(b.includes("trial"))cats.push("Trials");
   else cats.push("Freebies");
-  const text=((r.name||"")+" "+(r.eligibility||"")+" "+(r.other_requirements||"")).toLowerCase();
-  if(/no credit card|no card required/.test(text))cats.push("No Credit Card");
-  if(/referral|promo code|coupon/.test((r.name||"").toLowerCase()))cats.push("Promo Codes");
+  const text=((r.name||"")+" "+(r.value_text||"")+" "+(r.eligibility||"")+" "+(r.other_requirements||"")+" "+(r.benefit_type||"")).toLowerCase();
+  /* Same honest rules as the runtime re-tagging in app.js. */
+  if(/no credit card|no card required|no card needed|without a (credit )?card|no payment method|free tier|free forever|always free/.test(text))cats.push("No Credit Card");
+  if(/referral|coupon|promo code|discount code|invite code|with code\s|use code|%\s*off/.test(text))cats.push("Promo Codes");
   return cats;
 }
 function transformDataset(data){

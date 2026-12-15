@@ -390,8 +390,7 @@ EXTRA.forEach(([id,name,topic,cat,color,letter,title,desc,site,offer,domain,cats
 });
 DEALS.forEach(d=>{if(!d.topic)d.topic=TOPIC_OF[d.id]||"Miscellaneous";
  if(!d.category)d.category=d.cat==="Referral Codes"?"Promo Codes":d.cat==="Free Credits"?"Credits":d.cat==="Startup Deals"?"Discounts":"Freebies";
- d.student=["github","unity","figma","jotform","trello","canva","canva-edu","figma-edu","jetbrains","coursera","khan","duolingo"].includes(d.id)||/student|education|classroom/i.test(d.title+" "+(d.offer||""));
- d.startup=d.cat==="Startup Deals"||d.category==="Credits"||["digitalocean-hatch","mongodb-startups","cloudflare-startups"].includes(d.id)||/startup|founder/i.test(d.title+" "+(d.offer||""));});
+ if(!d.cats||!d.cats.length)d.cats=[d.category];});
 
 const CATS=["AI Tools","Startup Deals","Free Credits","Referral Codes","Developer Tools"];
 const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Startup Deals":"Programmes and offers built for founders.","Free Credits":"Cloud and platform credit to build without spending.","Referral Codes":"Invite codes that reward both sides.","Developer Tools":"Free tiers for hosting, databases and dev workflow."};
@@ -465,6 +464,83 @@ const CATEGORIES=[
  {name:"Promo Codes",ico:ico("tag"),match:d=>inCats(d,"Promo Codes")},
  {name:"No Credit Card",ico:ico("cardoff"),match:d=>inCats(d,"No Credit Card")}
 ];
+
+/* ---- honest re-tagging (gap-fix audit) ----
+   Promo Codes: referral / coupon / promo-code / discount-code / invite-code /
+   "with code" / "% off" wording in the deal's own fields, or pinned codes.
+   No codes are ever invented; a % off programme is a promotional offer.
+   No Credit Card: explicit no-card / free-tier / free-forever / always-free
+   wording only. A bare "free plan" benefit is NOT tagged, because whether a
+   card is required is unverified for those listings.
+   Startup: startup/founder wording or a Credits category (genuine startup /
+   credits deals only, not the whole catalogue).
+   Student: student/education keywords or the Education topic. */
+const _tagText=d=>[d.name,d.title,d.desc,d.offer,d.eligibility,d.benefit,d.cat,d.category,
+  ...(d.deals||[]).map(x=>x.title+" "+x.body)].join(" ");
+const _PROMO_RE=/referral|coupon|promo code|discount code|invite code|with code\s|use code|%\s*off/i;
+const _NOCARD_RE=/no credit card|no card required|no card needed|no card to start|without a (credit )?card|no payment method|free tier|free forever|always free/i;
+const _STUDENT_RE=/\bstudent|education|classroom|\bschool|university|academic|teacher|learner|campus/i;
+const _STARTUP_RE=/startup|founder/i;
+const SUBTOPICS={
+ "Generative AI":[
+  ["AI Video",/video|runway|pika|luma|kling|hailuo|synthesia|heygen|avatar|film|animation|reels?/i],
+  ["Model APIs",/\bapi\b|inference|\bllm\b|embedding|vector|\bmodels?\b|observability|tracing|sdk/i],
+  ["Chatbots",/chat|assistant|companion|character|conversational/i],
+  ["Coding Agents",/cod(e|ing)|\bide\b|pair programming|code review|copilot|programming|software engineer/i],
+  ["App Builders",/app builder|build apps|no-code|low-code|website builder|site builder|ui generation|full-stack|\bbuilder\b|web app/i],
+  ["Image",/image|photo|illustration|background removal|upscale/i],
+  ["Voice",/voice|speech|audio|transcri|text to speech|meeting notes|podcast|dictation|subtitle|caption/i],
+  ["Music",/music|song|melody|soundtrack/i]],
+ "Cloud & Hosting":[
+  ["Computing",/compute|server|\bgpu\b|kubernetes|virtual machine|container|infrastructure|cloud platform|instance/i],
+  ["Hosting",/hosting|deploy|static site|web service|app hosting|wordpress|website/i],
+  ["Storage",/storage|database|postgres|redis|mysql|mongodb|backup|object storage|data warehouse|analytics database/i],
+  ["Domains",/domain|\bdns\b|\bssl\b|\bcdn\b|registrar|certificate/i],
+  ["VPN",/\bvpn\b/i]]
+};
+function subtopicsOf(d){
+ const rules=SUBTOPICS[d.topic];if(!rules)return[];
+ const t=[d.name,d.title,d.desc,d.offer].join(" ");
+ return rules.filter(([,re])=>re.test(t)).map(([n])=>n);
+}
+function updatedTsOf(d){
+ if(d.verifiedTs)return d.verifiedTs;
+ if(d.verified){const p=Date.parse(d.verified);if(!isNaN(p))return p;}
+ const u=String(d.updated||"").toLowerCase(),now=Date.now();
+ if(u==="today")return now;
+ if(u==="yesterday")return now-864e5;
+ const m=u.match(/(\d+)\s*days?\s*ago/);if(m)return now-(+m[1])*864e5;
+ if(u.includes("week"))return now-7*864e5;
+ const p=Date.parse(d.updated);return isNaN(p)?0:p;
+}
+function applyTags(d){
+ if(!d.cats||!d.cats.length)d.cats=[d.category].filter(Boolean);
+ const t=_tagText(d);
+ const hasCodes=(d.deals||[]).some(x=>x.pinnedCodes&&x.pinnedCodes.length);
+ if((hasCodes||d.cat==="Referral Codes"||_PROMO_RE.test(t))&&!d.cats.includes("Promo Codes"))d.cats.push("Promo Codes");
+ if(_NOCARD_RE.test(t)&&!d.cats.includes("No Credit Card"))d.cats.push("No Credit Card");
+ d.student=d.topic==="Education"||_STUDENT_RE.test(t)||["github","unity","figma","jotform","trello","canva"].includes(d.id);
+ d.startup=(!d.source&&d.cat==="Startup Deals")||d.cats.includes("Credits")||_STARTUP_RE.test([d.name,d.title,d.offer,d.eligibility].join(" "));
+ if(d.topic==="Miscellaneous"&&/\bvpn\b/i.test(d.name+" "+d.title))d.topic="Cloud & Hosting";
+ d.subtopics=subtopicsOf(d);
+ if(!d.updatedTs)d.updatedTs=updatedTsOf(d);
+ return d;
+}
+const viewsNum=v=>{const n=parseFloat(v)||0;return /k/i.test(String(v))?n*1000:n;};
+/* Expiring compares against the date in India (IST), not UTC. */
+const todayIST=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const BROWSE_DESC={
+ "Freebies":"Genuinely free plans, tools and offers — no payment to start.",
+ "Discounts":"Percentage and partner discounts on paid plans.",
+ "Trials":"Free trials of paid tools. Check what happens when the trial ends.",
+ "Credits":"Cloud, AI and platform credits for builders and startups.",
+ "Promo Codes":"Referral, coupon and % off promotional offers. A code is shown only where the provider publishes one — we never invent codes.",
+ "No Credit Card":"Deals whose own terms say no card is needed, or that run on a free tier / always-free plan."
+};
+function notFound(what){
+ app.innerHTML='<div class="wrap page-body"><div class="empty"><h1 class="page-title">'+(what||"Page")+' not found</h1><p>That page does not exist on FreeAtlas. It may have moved or expired.</p><p><a href="#/">Browse all deals</a> · <a href="#/brands">Browse Brands</a> · <a href="#/categories">Categories</a></p></div></div>';
+ window.scrollTo(0,0);
+}
 /* generic offer labels + display meta (no invented prices/credits/expiry) */
 const META={
  "muse-ai":{offer:"1B tokens for both sides",clicks:"18.2k",date:"Today",more:5,topic:"Generative AI"},
@@ -495,6 +571,7 @@ const META={
  "unity":{offer:"Free student plan",clicks:"275",date:"Dec 9",more:1}
 };
 DEALS.forEach(d=>{const m=META[d.id]||{};d.offer=m.offer||d.offer||"Free to start";d.clicks=m.clicks||d.clicks||"100";d.dateLabel=m.date||d.dateLabel||d.updated;d.more=m.more||d.more||1;});
+DEALS.forEach(applyTags);
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
@@ -522,20 +599,20 @@ function matches(d){
  if(state.q && !(d.name+" "+d.title+" "+d.desc+" "+d.cat+" "+(d.offer||"")+" "+(d.topic||"")).toLowerCase().includes(state.q.toLowerCase()))return false;
  if(state.filter){const f=state.filter;
   if(f.type==="cat")return d.cat===f.name;
-  if(f.type==="topic"){const t=TOPICS.find(x=>x.name===f.name);return t&&t.match(d);}
+  if(f.type==="topic")return d.topic===f.name&&(!f.sub||(d.subtopics||[]).includes(f.sub));
   if(f.type==="category"){const c=CATEGORIES.find(x=>x.name===f.name);return c&&c.match(d);}
   if(f.type==="trend")return !!d.trend;
   if(f.type==="new")return !!d.isNew;
   if(f.type==="radar")return !!d.trend||!!d.endsOn;
   if(f.type==="student")return !!d.student;
   if(f.type==="startup")return !!d.startup;
-  if(f.type==="expiring")return !!d.endsOn&&d.endsOn>=new Date().toISOString().slice(0,10);
+  if(f.type==="expiring")return !!d.endsOn&&d.endsOn>=todayIST();
  }
  return true;
 }
 function sideHTML(withSearch){
  const item=(ico,name,count,href)=>`<a class="side-item" href="${href}"><span class="s-ico">${ico}</span>${name}<span class="side-count">${count}</span></a>`;
- return `<div class="brand-row"><a class="brand" href="#/">${brandMark}<span>FreeAtlas <b>deal</b></span></a><span class="moon" role="button" aria-label="Toggle dark mode">${ico("moon")}</span>${withSearch?'<button class="drawer-close" data-close aria-label="Close menu">'+ico("x")+'</button>':""}</div>
+ return `<div class="brand-row"><a class="brand" href="#/">${brandMark}<span>FreeAtlas <b>deal</b></span></a><button type="button" class="moon" aria-label="Toggle dark mode" aria-pressed="false">${ico("moon")}</button>${withSearch?'<button class="drawer-close" data-close aria-label="Close menu">'+ico("x")+'</button>':""}</div>
  ${withSearch?`<form class="drawer-search" id="drawer-search"><span class="ds-ico">${ico("search")}</span><input type="text" placeholder="Search deals..." aria-label="Search deals"><button type="submit" aria-label="Search">${ico("arrow","ico-sm")}</button></form>`:""}
  <div class="side-label">TOPICS</div>
  ${TOPICS.map(t=>item(t.ico,t.name,DEALS.filter(t.match).length,"#/topic/"+encodeURIComponent(t.name))).join("")}
@@ -567,11 +644,11 @@ function buildChrome(){
   <div class="chip-cloud">${winter.map(([w,dom])=>`<a class="chip-with-logo" href="#/search/${encodeURIComponent(w.replace("Meta ",""))}">${brandLogo(dom,w)}${w}</a>`).join("")}</div>
   <p class="footer-tag">The ultimate collection of free digital services, developer tools, and exclusive deals.</p>
   <nav class="footer-links">
-   <a href="#/radar">Deal Radar</a><a href="#/blog">Blog</a><a href="#/mission">Mission</a><a href="#/business">Business</a>
+   <a href="#/about">About</a><a href="#/radar">Deal Radar</a><a href="#/blog">Blog</a><a href="#/mission">Mission</a><a href="#/business">Business</a>
    <a href="#/contact">Contact</a><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a>
    <a href="#/editorial">Editorial Policy</a><a href="#/affiliate">Affiliate Disclaimer</a>
   </nav>
-  <div class="footer-social"><a href="#/about" aria-label="X">${ico("xlogo","ico-lg")}</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">${ico("mail","ico-lg")}</a></div>
+  <div class="footer-social"><a href="https://x.com/pankachray" target="_blank" rel="noopener" aria-label="FreeAtlas on X">${ico("xlogo","ico-lg")}</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">${ico("mail","ico-lg")}</a></div>
   <p class="trademark">All product names, logos, and trademarks belong to their respective owners. They appear on FreeAtlas only to identify the offers listed, and their use does not imply any affiliation, sponsorship, or endorsement unless clearly stated.</p>
   <p class="copyright">© 2026 FreeAtlas. · Logos provided by <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a><br>Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
  </div>`;
@@ -589,7 +666,6 @@ function buildChrome(){
  const tq=document.getElementById("top-q");
  tq.addEventListener("input",()=>{state.q=tq.value;state.rvPage=1;if((location.hash||"#/")==="#/"||location.hash.startsWith("#/search"))home();});
  tq.addEventListener("keydown",e=>{if(e.key==="Enter"){location.hash="#/search/"+encodeURIComponent(tq.value.trim());}});
- document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();tq.focus();}});
 }
 function sectionHead(iconSvg,title,tag,showHref,showLabel){
  return `<div class="section-head"><span class="s-ico">${iconSvg}</span><h2>${title}</h2>${tag?`<span class="tag-new2">${tag}</span>`:""}${showHref?`<a class="show-all" href="${showHref}">${showLabel||"Show all"} ${ico("arrow","ico-sm")}</a>`:""}</div>`;
@@ -603,7 +679,7 @@ function rvRow(d){
  return `<a class="rv-row" href="#/deal/${d.id}">
   <span class="rv-logo">${logo(d)}<span class="more-deals">+${d.more} Deal${d.more===1?"":"s"}</span></span>
   <span class="rv-main">
-   <span class="rv-meta"><span class="rv-brand">${esc(d.name)}</span><span>#${esc(d.cat)}</span><span class="rv-m">${ico("eye","ico-sm")} ${d.views}</span><span class="rv-m">${ico("check","ico-sm")} ${d.clicks} clicks</span><span class="rv-m">${ico("clock","ico-sm")} ${d.dateLabel}</span>${d.trend?'<span class="rv-expires">'+ico("timer","ico-sm")+' Limited time</span>':""}</span>
+   <span class="rv-meta"><span class="rv-brand">${esc(d.name)}</span><span>#${esc(d.cat)}</span>${d.views&&d.views!=="0"?'<span class="rv-m" title="Catalogue popularity views">'+ico("eye","ico-sm")+" "+d.views+" catalogue views</span>":""}${d.clicks&&d.clicks!=="0"?'<span class="rv-m">'+ico("check","ico-sm")+" "+d.clicks+" clicks</span>":""}<span class="rv-m">${ico("clock","ico-sm")} ${d.dateLabel}</span>${d.trend?'<span class="rv-expires">'+ico("timer","ico-sm")+' Limited time</span>':""}</span>
    <span class="rv-title" style="display:block">${esc(d.title)}</span>
    <span class="rv-desc" style="display:-webkit-box">${esc(d.desc)}</span>
   </span>
@@ -611,9 +687,9 @@ function rvRow(d){
 }
 function rvSorted(list){
  const arr=[...list];
- if(state.rvSort==="popular")arr.sort((a,b)=>parseFloat(b.views)-parseFloat(a.views));
- else if(state.rvSort==="clicked")arr.sort((a,b)=>parseFloat(b.clicks)-parseFloat(a.clicks));
- else if(state.rvSort==="updated")arr.sort((a,b)=>(b.verifiedTs||0)-(a.verifiedTs||0));
+ if(state.rvSort==="popular")arr.sort((a,b)=>viewsNum(b.views)-viewsNum(a.views));
+ else if(state.rvSort==="clicked")arr.sort((a,b)=>viewsNum(b.clicks)-viewsNum(a.clicks));
+ else arr.sort((a,b)=>(b.updatedTs||b.verifiedTs||0)-(a.updatedTs||a.verifiedTs||0)); /* latest + recently updated */
  return arr;
 }
 function home(){
@@ -647,7 +723,7 @@ function home(){
  const muse=DEALS[0];
  const byVerified=[...DEALS].filter(d=>d.verifiedTs).sort((a,b)=>b.verifiedTs-a.verifiedTs);
  const arrivals=(byVerified.length?byVerified.slice(0,4):DEALS.slice(-4).reverse());
- const endingSoon=DEALS.filter(d=>d.endsOn&&d.endsOn>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.endsOn.localeCompare(b.endsOn));
+ const endingSoon=DEALS.filter(d=>d.endsOn&&d.endsOn>=todayIST()).sort((a,b)=>a.endsOn.localeCompare(b.endsOn));
  const radar=(endingSoon.length>=3?endingSoon:DEALS.filter(d=>d.trend)).slice(0,3);
  const spotlight=DEALS.filter(d=>d.trend).concat([...DEALS].filter(d=>d.valueUsd).sort((a,b)=>b.valueUsd-a.valueUsd)).filter((d,i,a)=>a.indexOf(d)===i).slice(0,14);
  const highValue=[...DEALS].filter(d=>d.valueUsd).sort((a,b)=>b.valueUsd-a.valueUsd);
@@ -703,7 +779,7 @@ function home(){
      <span class="trend-brand">${esc(d.name)}</span>
      <span class="trend-title">${esc(d.title)}</span>
      <span class="trend-foot"><span class="rv-m">${ico("trend","ico-sm")} Popular this week</span>
-     <span class="row"><span class="rv-m">${ico("check","ico-sm")} ${d.clicks} clicks</span><span>#${esc(d.cat)}</span></span></span>
+     <span class="row">${d.clicks&&d.clicks!=="0"?'<span class="rv-m">'+ico("check","ico-sm")+" "+d.clicks+" clicks</span>":""}<span>#${esc(d.cat)}</span></span></span>
     </a>`).join("")}</div>
    <div style="text-align:right;margin-top:14px"><a class="more-pill" href="#/trending">+${Math.max(0,DEALS.filter(d=>d.trend).length-4)} more ${ico("arrow","ico-sm")}</a></div>
   </section>
@@ -740,20 +816,29 @@ function home(){
    localStorage.setItem("freeatlas_newsletter",JSON.stringify(all));
    document.getElementById("stay-out").innerHTML='<div class="success">You are on the list Fresh deals will land in your inbox.</div>';e.target.reset();});
 }
-function listPage(title,filter,shown){
+function listPage(title,filter,shown,opts){
+ opts=opts||{};
  state.filter=filter;state.rvPage=1;
- const list=DEALS.filter(matches);
+ let list=DEALS.filter(matches);
+ if(opts.sort==="updated")list=[...list].sort((a,b)=>(b.updatedTs||b.verifiedTs||0)-(a.updatedTs||a.verifiedTs||0));
  const limit=shown||48;
+ const subs=opts.topicName?(SUBTOPICS[opts.topicName]||[]).map(([n])=>({name:n,
+   count:DEALS.filter(d=>d.topic===opts.topicName&&(d.subtopics||[]).includes(n)).length})).filter(x=>x.count>0):[];
+ const chips=subs.length?`<div class="rv-filters sub-chips" role="navigation" aria-label="${esc(opts.topicName)} subtopics">
+   <a class="rv-pill ${!opts.activeSub?"active":""}" href="#/topic/${encodeURIComponent(opts.topicName)}">All ${DEALS.filter(d=>d.topic===opts.topicName).length.toLocaleString()}</a>
+   ${subs.map(x=>`<a class="rv-pill ${opts.activeSub===x.name?"active":""}" href="#/topic/${encodeURIComponent(opts.topicName)}/${encodeURIComponent(x.name)}">${esc(x.name)} ${x.count.toLocaleString()}</a>`).join("")}
+  </div>`:"";
  app.innerHTML=`<div class="wrap page-body">
   <section class="hero"><h1>${esc(title)}</h1>
-  <p class="hero-sub">${list.length.toLocaleString()} verified deal${list.length===1?"":"s"}, updated daily.</p>
+  <p class="hero-sub">${opts.subtitle?esc(opts.subtitle)+" ":""}${list.length.toLocaleString()} verified deal${list.length===1?"":"s"}, updated daily.</p>
   <span class="updated-pill">Last updated today</span></section>
+  ${chips}
   <section class="section">${sectionHead(ico("clock"),"Recently Verified","","","")}
   ${list.length?list.slice(0,limit).map(rvRow).join(""):'<div class="empty">No deals here yet. <a href="#/submit">Submit one '+ico("arrow","ico-sm")+'</a></div>'}
   ${list.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="list-more">Show more (${(list.length-limit).toLocaleString()} remaining) ${ico("arrow","ico-sm")}</button></div>`:""}
   </section></div>`;
  const more=document.getElementById("list-more");
- if(more)more.addEventListener("click",()=>listPage(title,filter,limit+96));
+ if(more)more.addEventListener("click",()=>listPage(title,filter,limit+96,opts));
  if(!shown)window.scrollTo(0,0);
 }
 function dealPage(id){
@@ -858,31 +943,55 @@ function categoriesPage(){
  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Categories</h1>
  <p class="lead">Every free deal on FreeAtlas, organised by what you are building.</p>
  <div class="cat-grid">${CATS.map(c=>{const n=DEALS.filter(d=>d.cat===c).length;return `<a class="cat-card" href="#/category/${encodeURIComponent(c)}"><h3>${c}</h3><p>${CAT_DESC[c]}</p><span class="cat-count">${n} deal${n===1?"":"s"}</span></a>`;}).join("")}</div>
+ <div class="side-label" style="margin-left:0">DEAL TYPES</div>
+ <div class="cat-grid">${CATEGORIES.map(c=>{const n=DEALS.filter(c.match).length;return `<a class="cat-card" href="#/browse/${encodeURIComponent(c.name)}"><h3>${c.ico} ${c.name}</h3><p>${BROWSE_DESC[c.name]}</p><span class="cat-count">${n.toLocaleString()} deals</span></a>`;}).join("")}</div>
  <div class="side-label" style="margin-left:0">TOPICS</div>
  <div class="cat-grid">${TOPICS.map(t=>{const n=DEALS.filter(t.match).length;return `<a class="cat-card" href="#/topic/${encodeURIComponent(t.name)}"><h3>${t.ico} ${t.name}</h3><span class="cat-count">${n} deals</span></a>`;}).join("")}</div>
  </div>`;
  window.scrollTo(0,0);
 }
-function brandsPage(shown){
+let brandState={sort:"deals",topic:"",category:"",shown:240};
+function brandsPage(){
  const ALIAS={aws:"amazonwebservices",amazonaws:"amazonwebservices"};
  const byBrand=new Map();
  for(const d of DEALS){
   let k=String(d.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
   k=ALIAS[k]||k;
-  if(!byBrand.has(k))byBrand.set(k,{rep:d,count:0});
+  if(!byBrand.has(k))byBrand.set(k,{rep:d,count:0,match:0,views:0,trend:0});
   const g=byBrand.get(k);g.count++;
+  g.views+=viewsNum(d.views);if(d.trend)g.trend++;
+  if((!brandState.topic||d.topic===brandState.topic)&&
+     (!brandState.category||inCats(d,brandState.category)))g.match++;
   if(g.rep.source&&!d.source)g.rep=d; /* curated representative wins */
  }
- const brands=[...byBrand.values()].sort((a,b)=>a.rep.name.localeCompare(b.rep.name));
- const limit=shown||240;
+ let brands=[...byBrand.values()].filter(g=>g.match>0);
+ const dealTotal=brands.reduce((a,g)=>a+g.match,0);
+ if(brandState.sort==="name")brands.sort((a,b)=>a.rep.name.localeCompare(b.rep.name));
+ else if(brandState.sort==="trending")brands.sort((a,b)=>
+   (b.match*10+b.views/1000+b.trend*5)-(a.match*10+a.views/1000+a.trend*5)||a.rep.name.localeCompare(b.rep.name));
+ else brands.sort((a,b)=>b.match-a.match||a.rep.name.localeCompare(b.rep.name)); /* most deals */
+ const limit=brandState.shown;
+ const topicOpts=TOPICS.map(t=>`<option value="${esc(t.name)}" ${brandState.topic===t.name?"selected":""}>${esc(t.name)} (${DEALS.filter(t.match).length.toLocaleString()})</option>`).join("");
+ const catOpts=CATEGORIES.map(c=>`<option value="${esc(c.name)}" ${brandState.category===c.name?"selected":""}>${esc(c.name)} (${DEALS.filter(c.match).length.toLocaleString()})</option>`).join("");
  app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Browse Brands</h1>
- <p class="lead">Every brand with a live deal on FreeAtlas — ${DEALS.length.toLocaleString()} deals across ${brands.length.toLocaleString()} brands.</p>
- <section class="section"><div class="spot-grid">${brands.slice(0,limit).map(g=>`<a class="spot-pill" href="${g.count>1?"#/search/"+encodeURIComponent(g.rep.name):"#/deal/"+g.rep.id}">${logo(g.rep,"sm")}${esc(g.rep.name)}${g.count>1?'<span class="brand-count">'+g.count+" deals</span>":""}</a>`).join("")}</div>
+ <p class="lead">Every brand with a live deal on FreeAtlas — <b id="brand-counts">${brands.length.toLocaleString()} brands · ${dealTotal.toLocaleString()} deals</b>${brandState.topic||brandState.category?" matching your filters":""} (of ${DEALS.length.toLocaleString()} deals total).</p>
+ <div class="brand-tools">
+  <label>Sort by <select id="brand-sort" aria-label="Sort brands">
+   <option value="deals" ${brandState.sort==="deals"?"selected":""}>Most Deals</option>
+   <option value="name" ${brandState.sort==="name"?"selected":""}>Name A–Z</option>
+   <option value="trending" ${brandState.sort==="trending"?"selected":""}>Trending</option>
+  </select></label>
+  <label>Topic <select id="brand-topic" aria-label="Filter brands by topic"><option value="">All topics</option>${topicOpts}</select></label>
+  <label>Category <select id="brand-category" aria-label="Filter brands by category"><option value="">All categories</option>${catOpts}</select></label>
+ </div>
+ <section class="section"><div class="spot-grid">${brands.slice(0,limit).map(g=>`<a class="spot-pill" href="${g.count>1?"#/search/"+encodeURIComponent(g.rep.name):"#/deal/"+g.rep.id}">${logo(g.rep,"sm")}${esc(g.rep.name)}${g.match>1?'<span class="brand-count">'+g.match+" deals</span>":""}</a>`).join("")||'<div class="empty">No brands match those filters yet.</div>'}</div>
  ${brands.length>limit?`<div style="text-align:center;margin-top:18px"><button class="more-pill" id="brands-more">Show more brands (${(brands.length-limit).toLocaleString()} remaining) ${ico("arrow","ico-sm")}</button></div>`:""}
  </section></div>`;
+ const bind=(id,key)=>{const el=document.getElementById(id);
+   if(el)el.addEventListener("change",()=>{brandState[key]=el.value;brandState.shown=240;brandsPage();});};
+ bind("brand-sort","sort");bind("brand-topic","topic");bind("brand-category","category");
  const more=document.getElementById("brands-more");
- if(more)more.addEventListener("click",()=>brandsPage(limit+480));
- if(!shown)window.scrollTo(0,0);
+ if(more)more.addEventListener("click",()=>{brandState.shown+=480;brandsPage();});
 }
 const PAGES={
  about:{t:"About FreeAtlas",b:`<p>FreeAtlas is a map to the free internet for builders: verified free deals, startup credits and referral codes for AI and developer tools, in one place.</p><h2>Why we exist</h2><p>Great tools give away real value — free tiers, credits, referral bonuses — but the offers are scattered, expire quietly, and are buried under marketing. We collect them, verify them, and keep them updated daily so a solo founder in any city can build like a funded team.</p><h2>How it works</h2><ul><li>We research and verify every deal before listing it.</li><li>Community codes are checked and rotated when their uses complete.</li><li>Anyone can submit a deal; nothing goes live without review.</li></ul><h2>Data sources</h2><p>Our startup programme catalogue includes data from StartupPerks: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Brand logos are provided by Logo.dev.</p>`},
@@ -900,9 +1009,15 @@ function route(){
  else if(parts[0]==="submit")submitPage();
  else if(parts[0]==="categories")categoriesPage();
  else if(parts[0]==="brands")brandsPage();
- else if(parts[0]==="category")listPage(decodeURIComponent(parts[1]||"Deals"),{type:"cat",name:decodeURIComponent(parts[1]||"")});
- else if(parts[0]==="topic")listPage(decodeURIComponent(parts[1]||"Topic"),{type:"topic",name:decodeURIComponent(parts[1]||"")});
- else if(parts[0]==="browse")listPage(decodeURIComponent(parts[1]||"Deals"),{type:"category",name:decodeURIComponent(parts[1]||"")});
+ else if(parts[0]==="category"){const n=decodeURIComponent(parts[1]||"");
+   if(CATS.includes(n))listPage(n,{type:"cat",name:n},0,{subtitle:CAT_DESC[n]});else notFound("Category");}
+ else if(parts[0]==="topic"){const n=decodeURIComponent(parts[1]||"");
+   const sub=parts[2]?decodeURIComponent(parts[2]):null;
+   if(!TOPICS.some(t=>t.name===n))notFound("Topic");
+   else if(sub&&!(SUBTOPICS[n]||[]).some(([x])=>x===sub))notFound("Subtopic");
+   else listPage(sub?n+" · "+sub:n,{type:"topic",name:n,sub},0,{topicName:n,activeSub:sub});}
+ else if(parts[0]==="browse"){const n=decodeURIComponent(parts[1]||"");
+   if(CATEGORIES.some(c=>c.name===n))listPage(n,{type:"category",name:n},0,{subtitle:BROWSE_DESC[n]});else notFound("Category");}
  else if(parts[0]==="trending")listPage("Trending Deals",{type:"trend"});
  else if(parts[0]==="new")listPage("New Arrivals",{type:"new"});
  else if(parts[0]==="radar")listPage("Deal Radar",{type:"radar"});
@@ -911,7 +1026,7 @@ function route(){
  else if(parts[0]==="expiring")listPage("Expiring Deals",{type:"expiring"});
  else if(parts[0]==="search"){state.q=decodeURIComponent(parts[1]||"");state.rvPage=1;const tq=document.getElementById("top-q");if(tq)tq.value=state.q;home();window.scrollTo(0,0);}
  else if(PAGES[parts[0]])staticPage(parts[0]);
- else{app.innerHTML='<div class="wrap page-body"><div class="empty"><h1 class="page-title">Page not found</h1><p>That page does not exist on FreeAtlas.</p><p><a href="#/">Browse all deals</a> · <a href="#/brands">Browse Brands</a></p></div></div>';window.scrollTo(0,0);}
+ else notFound("Page");
  if(parts[0]!=="search"&&state.q){state.q="";const tq=document.getElementById("top-q");if(tq)tq.value="";}
 }
 
@@ -928,7 +1043,7 @@ function track(deal,event){fetch(API+"/track",{method:"POST",headers:{"Content-T
 fetch(API+"/stats").then(r=>r.json()).then(j=>{API_OK=!!j.ok;COUNTERS=j.counters||{};}).catch(()=>{API_OK=false;});
 /* dark mode */
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("freeatlas_theme",t);
-  document.querySelectorAll(".moon").forEach(m=>m.innerHTML=ico(t==="dark"?"sun":"moon"));}
+  document.querySelectorAll(".moon").forEach(m=>{m.innerHTML=ico(t==="dark"?"sun":"moon");m.setAttribute("aria-pressed",t==="dark"?"true":"false");});}
 applyTheme(localStorage.getItem("freeatlas_theme")||"light");
 document.addEventListener("click",e=>{if(e.target.closest(".moon"))applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");});
 /* bookmarks */
@@ -976,7 +1091,9 @@ document.addEventListener("submit",async e=>{
         message:(document.getElementById("fb-code").value.trim()?"Code: "+document.getElementById("fb-code").value.trim()+" — ":"")+document.getElementById("fb-msg").value.trim()});
       document.getElementById("fb-out").innerHTML='<div class="success">Feedback submitted to our server. Thank you! Our team reviews every submission before publishing.</div>';
     }else{
-      const entry={title:document.getElementById("s-title").value.trim(),details:document.getElementById("s-desc").value.trim(),
+      const category=document.getElementById("s-cat").value;
+      const entry={title:document.getElementById("s-title").value.trim(),category,
+        details:"Category: "+category+"\n"+document.getElementById("s-desc").value.trim(),
         code:document.getElementById("s-code").value.trim(),claim:document.getElementById("s-claim").value.trim(),
         page:document.getElementById("s-site").value.trim(),email:document.getElementById("s-email").value.trim()};
       const r=await apiPost("/submit",entry);
@@ -991,11 +1108,13 @@ document.addEventListener("submit",async e=>{
 },true);
 /* copy + claim tracking, share/bookmark injection on deal pages */
 const _copyText=copyText;
-copyText=async function(txt,btn){await _copyText(txt,btn);const id=location.hash.split("/")[2];if(id)track(id,"copy");};
+copyText=async function(txt,btn){await _copyText(txt,btn);const id=location.hash.split("/")[2];
+  if(id&&DEALS.some(d=>d.id===id))track(id,"copy");};
 const _dealPage=dealPage;
 dealPage=function(id){
-  _dealPage(id);track(id,"view");
-  const d=DEALS.find(x=>x.id===id);if(!d)return;
+  const d=DEALS.find(x=>x.id===id);
+  _dealPage(id);if(!d)return; /* invalid id: not-found view, no tracking */
+  track(id,"view");
   const url=encodeURIComponent("https://freeatlas.vercel.app/#/deal/"+id);
   const text=encodeURIComponent(d.title+" — free on FreeAtlas");
   const side=document.querySelector(".deal-side");
@@ -1031,22 +1150,39 @@ Object.assign(PAGES,{
  affiliate:{t:"Affiliate Disclaimer",b:`<p>FreeAtlas is reader-supported.</p><p>Some links on this site are affiliate or referral links. When you sign up or buy through them, we may earn a commission or bonus — at no extra cost to you. The Muse codes featured on this site reward both you and the referrer with bonus tokens.</p><h2>Editorial independence</h2><p>Commissions never buy a listing, a ranking, or a good review. Every deal is verified the same way, and sponsored placements are labelled.</p><p>Always confirm the final offer on the provider's official site before claiming.</p>`}
 });
 const POSTS=[
- {slug:"muse-48-hours",t:"Muse Referral Codes: The 48-Hour Rule Nobody Tells You",date:"15 Dec 2026",
+ {slug:"muse-48-hours",t:"Muse Referral Codes: The 48-Hour Rule Nobody Tells You",date:"15 Dec 2026",read:"2 min read",
   b:`<p>Every Muse referral code on FreeAtlas gives <b>1 billion tokens to the new user and 1 billion to the referrer</b> — but only if you redeem it <b>within 48 hours of joining</b>, and only up to a 31 billion total cap.</p><h2>How to claim, step by step</h2><ol><li>Create your account at muse.ai/join.</li><li>Immediately open Settings &gt; General &gt; Redeem Invite Code (app: Settings &gt; Redeem token).</li><li>Enter a code from our Muse page exactly as shown.</li></ol><p>Miss the 48-hour window and the redeem option disappears — that is the single biggest reason people lose the bonus. Join, redeem, then explore.</p>`},
- {slug:"free-stack",t:"The Free Builder Stack: Host, Database, Auth and AI for ₹0",date:"15 Dec 2026",
+ {slug:"free-stack",t:"The Free Builder Stack: Host, Database, Auth and AI for ₹0",date:"15 Dec 2026",read:"2 min read",
   b:`<p>You can ship a real product today without a card. Our verified starting stack:</p><ul><li><b>Hosting:</b> Vercel or Netlify free tiers with Git deploys.</li><li><b>Database:</b> Supabase, Neon or Turso free projects.</li><li><b>Auth:</b> Clerk or Supabase Auth free tiers.</li><li><b>AI:</b> NVIDIA Build, Groq and Hugging Face free access — plus Muse referral tokens.</li><li><b>Errors:</b> Sentry free tier from day one.</li></ul><p>Every tool above is listed and verified on FreeAtlas. Start free, upgrade only when users force you to.</p>`},
- {slug:"student-deals",t:"Student Deals Worth Claiming This Week",date:"15 Dec 2026",
+ {slug:"student-deals",t:"Student Deals Worth Claiming This Week",date:"15 Dec 2026",read:"2 min read",
   b:`<p>Verified student status unlocks some of the best free offers on the internet:</p><ul><li><b>GitHub Student Developer Pack</b> — dozens of partner offers.</li><li><b>Canva and Figma for Education</b> — premium design tools free.</li><li><b>JetBrains IDEs</b> — free while you study.</li><li><b>Khan Academy and Coursera audits</b> — learn free.</li></ul><p>See the full list on our <a href="#/student">Student Deals</a> page, and claim before you graduate — most offers end with your student status.</p>`},
- {slug:"startup-credits",t:"Startup Credits Without a Card: Where Founders Actually Get Them",date:"15 Dec 2026",
-  b:`<p>Cloud credits are the closest thing to free runway — if you know where to apply.</p><ul><li><b>Cloudflare, MongoDB and DigitalOcean</b> run startup programmes with credits and support.</li><li><b>Google Cloud, Azure and AWS</b> free tiers cover your first real workloads.</li><li><b>Notion, HubSpot and Linear</b> give young teams free or discounted workspaces.</li></ul><p>Browse <a href="#/startup">Startup Deals</a> on FreeAtlas. Apply early: programmes are easiest to join before you raise, not after.</p>`}
+ {slug:"startup-credits",t:"Startup Credits Without a Card: Where Founders Actually Get Them",date:"15 Dec 2026",read:"2 min read",
+  b:`<p>Cloud credits are the closest thing to free runway — if you know where to apply.</p><ul><li><b>Cloudflare, MongoDB and DigitalOcean</b> run startup programmes with credits and support.</li><li><b>Google Cloud, Azure and AWS</b> free tiers cover your first real workloads.</li><li><b>Notion, HubSpot and Linear</b> give young teams free or discounted workspaces.</li></ul><p>Browse <a href="#/startup">Startup Deals</a> on FreeAtlas. Apply early: programmes are easiest to join before you raise, not after.</p>`},
+ {slug:"ai-credits-guide",t:"AI Credits Explained: Free Tiers, Trials and Token Bonuses",date:"16 Dec 2026",read:"3 min read",
+  b:`<p>"Free AI" comes in three flavours, and they are not equal.</p><h2>1. Free tiers</h2><p>A permanent free plan with monthly limits — chat assistants, image generators and voice tools mostly work this way. No expiry, no card, just a cap. Start here.</p><h2>2. Trial credits</h2><p>API platforms give new accounts a credit balance that expires. Spend it on a real prototype, not test pings, and set a usage alert on day one so a runaway loop cannot bill you later.</p><h2>3. Referral token bonuses</h2><p>Invite programmes like <a href="#/deal/muse-ai">Muse</a> reward both sides with tokens — often far more than any trial — but usually with a claim window. Redeem first, explore second.</p><p>Browse <a href="#/browse/Credits">Credits</a> and <a href="#/topic/Generative%20AI">Generative AI</a> deals to compare all three side by side.</p>`},
+ {slug:"student-pack-checklist",t:"The Student Pack Checklist: Claim These Before You Graduate",date:"16 Dec 2026",read:"3 min read",
+  b:`<p>Student verification is a wasting asset. The month you graduate, most of these doors close — so claim in this order:</p><ol><li><b>GitHub Student Developer Pack</b> — the gateway offer; partner deals stack on top of it.</li><li><b>Design tools</b> — Figma and Canva education plans replace paid subscriptions for coursework and portfolios.</li><li><b>IDEs and cloud</b> — JetBrains tools and student cloud credits for final-year projects.</li><li><b>Learning platforms</b> — audit courses free while your enrolment proof is valid.</li></ol><p>Use your institution email where asked, keep a photo of your student ID ready, and re-verify before each academic year ends. Full list: <a href="#/student">Student Deals</a>.</p>`},
+ {slug:"cloud-free-tiers",t:"Cloud Free Tiers Compared: Where to Host Your First App",date:"16 Dec 2026",read:"3 min read",
+  b:`<p>Your first app does not need a credit card. It needs the right free tier for its shape:</p><ul><li><b>Static site or frontend:</b> Vercel or Netlify — Git push deploys, HTTPS included.</li><li><b>API or backend:</b> Render or Railway starter options run real services.</li><li><b>Database:</b> Supabase, Neon, Turso or MongoDB Atlas free clusters cover serious prototypes.</li><li><b>Global edge:</b> Cloudflare free plan for CDN, DNS and Workers.</li></ul><p>Two rules whatever you pick: set a billing alert before you build, and read what "free" pauses or sleeps — a sleeping demo at the wrong moment costs more than hosting ever would. See <a href="#/topic/Cloud%20%26%20Hosting">Cloud &amp; Hosting</a> deals.</p>`},
+ {slug:"free-design-tools",t:"Free Design Tools That Replace Paid Subscriptions",date:"15 Dec 2026",read:"2 min read",
+  b:`<p>A solo builder's design stack can be entirely free without looking free:</p><ul><li><b>Interfaces:</b> Figma starter plan, Penpot if you want open source.</li><li><b>Social and marketing:</b> Canva free templates cover reels, posters and decks.</li><li><b>Photos and assets:</b> Unsplash for photography, Freepik for vectors.</li><li><b>Quick edits:</b> Photopea opens PSD files in the browser; remove.bg cleans product shots.</li><li><b>Diagrams:</b> Excalidraw for hand-drawn architecture sketches.</li></ul><p>Upgrade only when a client project forces a feature — not before. More in <a href="#/topic/Design%20%26%20Creative">Design &amp; Creative</a>.</p>`},
+ {slug:"promo-code-safety",t:"Promo Code Safety: How to Spot a Fake Coupon Site",date:"15 Dec 2026",read:"3 min read",
+  b:`<p>Coupon sites are where good deals go to be copied, expired and padded with ads. Five checks before you trust a code:</p><ol><li><b>Is the code actually shown?</b> Sites that hide every code behind "click to reveal" usually have nothing.</li><li><b>Does the offer exist on the official site?</b> A real programme is announced by the provider.</li><li><b>Are terms stated?</b> Eligibility, caps and claim windows — vague means invented.</li><li><b>Any card or download demanded first?</b> Walk away.</li><li><b>Is the discount plausible?</b> "95% off everything" is bait, not a deal.</li></ol><p>On FreeAtlas, <a href="#/browse/Promo%20Codes">Promo Codes</a> lists referral, coupon and % off offers — and a code appears only where the provider publishes one. We never invent codes.</p>`},
+ {slug:"startup-credits-checklist",t:"Startup Credits Checklist: Apply in the Right Order",date:"14 Dec 2026",read:"3 min read",
+  b:`<p>Founders leave credits unclaimed because they apply randomly. Sequence matters:</p><ol><li><b>Free tiers first</b> — they never expire and prove your usage.</li><li><b>Startup programmes next</b> — cloud, database and AI credits, applied for while you are early-stage and eligible.</li><li><b>Partner perks last</b> — workspace, CRM and analytics discounts once a team exists.</li></ol><p>Keep a simple tracker: programme, value, expiry, and the email you applied with. Credits you forget are credits you never had. Start with <a href="#/startup">Startup Deals</a> and the <a href="#/browse/Credits">Credits</a> category, biggest value first.</p>`},
+ {slug:"no-card-deals",t:"No Card, No Trap: Deals That Never Ask for Payment Details",date:"14 Dec 2026",read:"2 min read",
+  b:`<p>"Free trial" that demands a card is a subscription wearing a costume. A genuinely no-card deal has three signs:</p><ul><li>The provider's own page says no credit card required, or the plan is a permanent free tier.</li><li>You can use the core product before any upgrade prompt.</li><li>Cancelling is unnecessary — there is nothing to cancel.</li></ul><p>That is exactly how our <a href="#/browse/No%20Credit%20Card">No Credit Card</a> category is tagged: only deals whose own terms say no card, free tier or always free. A bare "free plan" label is not enough, because some free plans still ask for a card.</p>`},
+ {slug:"free-marketing-tools",t:"Free Marketing Tools for a Team of One",date:"13 Dec 2026",read:"3 min read",
+  b:`<p>You do not need a marketing budget to look like a company. You need five free tools used consistently:</p><ul><li><b>CRM and forms:</b> HubSpot free CRM tracks every lead from day one.</li><li><b>Email:</b> Mailchimp free plan or a newsletter platform like beehiiv/Substack.</li><li><b>Social scheduling:</b> Buffer free plan keeps posting regular without daily effort.</li><li><b>Design:</b> Canva free for every post, banner and pitch visual.</li><li><b>SEO basics:</b> free audits from Ahrefs/Semrush tools before paying for suites.</li></ul><p>Consistency beats tooling: one channel, posted weekly, measured honestly. Browse <a href="#/topic/Marketing">Marketing</a> deals for the full shelf.</p>`}
 ];
 function blogPage(slug){
   if(slug){const post=POSTS.find(x=>x.slug===slug);
-    if(post){app.innerHTML=`<div class="wrap page-body"><div class="prose"><p class="crumbs"><a href="#/blog">Blog</a> › ${post.date}</p><h1>${post.t}</h1>${post.b}</div></div>`;window.scrollTo(0,0);return;}}
+    if(!post){notFound("Article");return;}
+    app.innerHTML=`<div class="wrap page-body"><div class="prose"><p class="crumbs"><a href="#/blog">Blog</a> › ${post.date} · ${post.read||"2 min read"}</p><h1>${post.t}</h1>${post.b}</div></div>`;window.scrollTo(0,0);return;}
   app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Blog</h1>
    <p class="lead">Guides to claiming free deals before they expire.</p>
    ${POSTS.map(post=>`<a class="rv-row" href="#/blog/${post.slug}"><span class="rv-main">
-     <span class="rv-meta"><span class="rv-brand">FreeAtlas</span><span class="rv-m">${ico("clock","ico-sm")} ${post.date}</span></span>
+     <span class="rv-meta"><span class="rv-brand">FreeAtlas</span><span class="rv-m">${ico("clock","ico-sm")} ${post.date} · ${post.read||"2 min read"}</span></span>
      <span class="rv-title" style="display:block">${post.t}</span></span><span class="rv-offer">Read ${ico("arrow","ico-sm")}</span></a>`).join("")}</div>`;
   window.scrollTo(0,0);
 }
@@ -1073,7 +1209,7 @@ function adminPage(){
       const j=await r.json();if(!j.ok)throw new Error(j.error||"Unauthorized");
       sessionStorage.setItem("freeatlas_admin",token);
       const row=(kind,it)=>`<div class="admin-row"><div><b>${esc(it.title||it.type||it.email||"")}</b>
-        <small>${esc(it.createdAt||"")} · ${esc(it.status||"")} · ${esc(it.email||"")}</small>
+        <small>${esc(it.createdAt||"")} · ${esc(it.status||"")}${it.category?" · "+esc(it.category):""} · ${esc(it.email||"")}</small>
         <p>${esc(it.details||it.message||it.claim||"")}</p></div>
         ${kind!=="newsletter"?`<span class="admin-actions">
           <button data-admin="${kind}|${esc(it.id)}|approved">Approve</button>
@@ -1109,7 +1245,7 @@ route=function(){
   if(parts[0]==="blog"){blogPage(parts[1]);}
   else if(parts[0]==="saved"){savedPage();}
   else if(parts[0]==="admin"){adminPage();}
-  else if(parts[0]==="latest"){listPage("Latest Deals",null);}
+  else if(parts[0]==="latest"){listPage("Latest Deals",null,0,{sort:"updated",subtitle:"Newest and most recently verified first."});}
   else _route();
   const d=parts[0]==="deal"?DEALS.find(x=>x.id===parts[1]):null;
   document.title=(d?d.title:titles[parts[0]]?titles[parts[0]]+" — FreeAtlas":"FreeAtlas — Digital Deals, Sorted.");
@@ -1158,12 +1294,10 @@ function _hydrate(d){
   d.updated=d.verified||"Recently";
   d.views="0"; d.clicks="0";
   d.trend=(d.valueUsd||0)>=10000?1:0;
-  d.student=/student|education/i.test(d.title);
-  d.startup=true;
   d.deals=[{label:"Deal 1",title:d.offer,active:true,
     body:d.desc+" Always confirm current eligibility, limits and regional availability on the official site before claiming.",
     steps:["Open the official programme page from the Claim button","Check eligibility for your startup stage and region","Apply or activate the offer on the provider site"]}];
-  return d;
+  return applyTags(d);
 }
 async function loadCatalogue(){
   document.body.classList.add("catalogue-loading");

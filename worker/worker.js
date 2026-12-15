@@ -50,7 +50,7 @@ export default {
         if(path==="/submit"){
           const title=clean(b.title,160),claim=clean(b.claim,500),email=clean(b.email,160);
           if(title.length<3||!/^https?:\/\//.test(claim)||!isEmail(email)) return json(req,{ok:false,error:"Title, a valid claim link and a valid email are required."},400);
-          const item=await saveItem(env,"submission",{title,details:clean(b.details,2000),claim,page:clean(b.page,500),email,code:clean(b.code,60)});
+          const item=await saveItem(env,"submission",{title,category:clean(b.category,60),details:clean(b.details,2000),claim,page:clean(b.page,500),email,code:clean(b.code,60)});
           return json(req,{ok:true,id:item.id,status:item.status});
         }
         if(path==="/feedback"){

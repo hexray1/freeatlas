@@ -39,3 +39,31 @@ Regenerate after dataset updates:
 daily) for when the workers.dev subdomain route is available again;
 the static file is the live route because Cloudflare returned HTTP 500
 on subdomain enable / existing-worker update on 15 Dec 2026.
+
+## Gap-fix release (16 Dec 2026)
+- Honest re-tagging at runtime (`applyTags` in `app.js`, mirrored in
+  `scripts/build-catalogue.mjs` + `worker/deals-worker.js`): Promo Codes =
+  referral/coupon/promo-code/discount-code/invite-code/"with code"/% off
+  wording or pinned codes (225 deals); No Credit Card = explicit no-card /
+  free-tier / free-forever / always-free wording only, never a bare
+  "free plan" benefit (364 deals). No codes are ever invented.
+- Subtopic filter chips with counts on Generative AI (AI Video, Model APIs,
+  Chatbots, Coding Agents, App Builders, Image, Voice, Music) and
+  Cloud & Hosting (Computing, Hosting, Storage, Domains, VPN) topic pages.
+- Brands page: sort by Most Deals / Name A–Z / Trending + topic and
+  category filters with live counts (2,670 brands, 3,285 deals).
+- Blog: 12 original guides with dates and read times.
+- SEO: static stub pages for 40 top deals at `/resources/<slug>/`
+  (title/meta/OG/canonical, visible summary, Muse codes, link to the app
+  deal page) + `/resources/` index; `sitemap.xml` lists clean URLs and main
+  routes; branded `og.png` (1200×630) and PWA icons 192/512.
+  Regenerate stubs/sitemap: `node scripts/build-stubs.mjs`;
+  images: `python3 scripts/build-images.py`.
+- Fixes: footer X link + About link, Saved Deals bell label, Explore
+  chevron removed, Latest sorted by updated desc, Startup list = genuine
+  startup/credits deals only (812), Student via education keywords (23),
+  submit category sent to the API (and embedded in details), invalid
+  blog/category/topic/browse/subtopic → not-found view, view tracking only
+  for valid deal ids, single Ctrl+K handler (overlay), keyboard-accessible
+  dark-mode button, honest "catalogue views" labelling, Expiring compared
+  in IST, service worker `freeatlas-v12`.

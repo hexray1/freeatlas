@@ -146,82 +146,118 @@ const CAT_DESC={"AI Tools":"Free AI models, assistants and creative tools.","Sta
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
-function card(d){return `<article class="card">
- <div class="card-top"><div class="logo" style="background:${d.color}">${d.letter}</div><h3>${esc(d.name)}</h3></div>
- <div class="badges"><span class="badge b-active">Active</span>${d.trend?'<span class="badge b-trend">Trending</span>':""}<span class="badge b-cat">${esc(d.cat)}</span></div>
- <p><strong>${esc(d.title)}</strong><br>${esc(d.desc)}</p>
- <div class="card-meta"><span>👁 ${d.views} views</span><span>Updated ${d.updated}</span></div>
- <a class="btn btn-primary btn-sm" href="#/deal/${d.id}">View Deal →</a></article>`;}
+function card(d){return `<article class="deal-card">
+ <a class="deal-card-main" href="#/deal/${d.id}">
+  <div class="deal-card-head"><span class="logo-tile" style="background:${d.color}">${d.letter}</span>
+   <span class="deal-count">+${d.deals.length} Deal${d.deals.length===1?"":"s"}</span>
+   ${d.trend?'<span class="tag tag-hot">HOT</span>':""}</div>
+  <h3>${esc(d.name)}</h3>
+  <p class="deal-card-desc">${esc(d.desc)}</p>
+ </a>
+ <div class="deal-card-foot"><span class="meta-dot">● Active</span><span>${esc(d.cat)}</span><span>👁 ${d.views}</span><span>Updated ${d.updated}</span></div>
+</article>`;}
 let state={q:"",cat:"All",sort:"trending"};
 function filtered(){let list=DEALS.filter(d=>(state.cat==="All"||d.cat===state.cat)&&(d.name+" "+d.title+" "+d.desc+" "+d.cat).toLowerCase().includes(state.q.toLowerCase()));
  if(state.sort==="trending")list.sort((a,b)=>b.trend-a.trend||parseFloat(b.views)-parseFloat(a.views));
  if(state.sort==="latest")list.sort((a,b)=>a.updated.localeCompare(b.updated));
  if(state.sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));return list;}
+function sectionHead(title,tag,sub){return `<div class="section-head"><h2>${title}</h2>${tag?`<span class="tag ${tag==="HOT"?"tag-hot":"tag-new"}">${tag}</span>`:""}${sub?`<span class="section-note">${sub}</span>`:""}</div>`;}
 function home(cat){
  if(cat)state.cat=cat;
- app.innerHTML=`<section class="hero">
-  <span class="pill">● Updated daily · ${DEALS.length} live deals</span>
-  <h1>The map to <em>free</em> for builders</h1>
-  <p>Verified deals, startup credits and referral codes for AI and developer tools — checked daily, free to claim, no fluff.</p>
-  <div class="searchbar"><input id="q" type="text" placeholder="Search deals, tools, codes…" value="${esc(state.q)}" aria-label="Search deals"><button class="btn btn-primary" id="qbtn">Search</button></div>
-  <div class="stats"><div><b>${DEALS.length}</b><span>Live deals</span></div><div><b>${CATS.length}</b><span>Categories</span></div><div><b>Daily</b><span>Verification</span></div><div><b>Free</b><span>To claim</span></div></div>
- </section>
- <div class="wrap">
-  <div class="toolbar" id="chips">${["All",...CATS].map(c=>`<button class="chip ${state.cat===c?"active":""}" data-cat="${c}">${c}</button>`).join("")}
-  <select class="sort" id="sort" aria-label="Sort deals"><option value="trending">Sort: Trending</option><option value="latest">Sort: Latest</option><option value="az">Sort: A–Z</option></select></div>
-  ${state.cat==="All"&&!state.q?`<h2 class="section-title">✨ Deals in spotlight</h2><p class="section-sub">Hand-picked by the FreeAtlas team · Last updated today</p><div class="grid" style="padding-bottom:8px">${DEALS.filter(d=>d.trend).slice(0,3).map(card).join("")}</div>
-  <h2 class="section-title">🆕 New arrivals</h2><p class="section-sub">Freshly verified additions to the atlas</p><div class="grid" style="padding-bottom:8px">${DEALS.slice(-3).map(card).join("")}</div>
-  <h2 class="section-title">🔥 Trending deals</h2>`:`<h2 class="section-title">${esc(state.cat)}</h2>`}
-  <p class="section-sub" id="count"></p>
-  <div class="grid" id="grid"></div>
+ const spotlight=DEALS.filter(d=>d.trend);
+ app.innerHTML=`<section class="hero-band"><div class="wrap">
+  <h1>FreeAtlas — Digital Deals, Sorted.</h1>
+  <p class="hero-sub">Discover great software, startup deals, digital discounts, developer deals and referral codes, updated daily.</p>
+  <div class="searchbar"><span class="search-ico">⌕</span><input id="q" type="text" placeholder="Search deals, brands, categories…" value="${esc(state.q)}" aria-label="Search deals"><button class="btn btn-dark" id="qbtn">Search</button></div>
+  <div class="hero-meta"><span class="live-dot"></span> Last updated today · ${DEALS.length} live deals · ${CATS.length} categories · Free to claim</div>
+  <div class="topic-row">${["All",...CATS].map(c=>`<button class="topic-chip ${state.cat===c?"active":""}" data-cat="${c}">${c==="All"?"Latest Deals":c}</button>`).join("")}
+   <select class="sort" id="sort" aria-label="Sort deals"><option value="trending">Trending</option><option value="latest">Latest</option><option value="az">A–Z</option></select></div>
+ </div></section>
+ <div class="wrap page-body">
+  ${state.cat==="All"&&!state.q?`
+  ${sectionHead("New Arrivals","NEW","Freshly verified")}
+  <div class="deal-grid">${DEALS.slice(-4).map(card).join("")}</div>
+  ${sectionHead("Deals in spotlight","","Hand-picked by the FreeAtlas team")}
+  <div class="brand-chips">${spotlight.map(d=>`<a class="brand-chip" href="#/deal/${d.id}"><span class="logo-tile sm" style="background:${d.color}">${d.letter}</span>${esc(d.name)}</a>`).join("")}</div>
+  <div class="deal-grid">${spotlight.slice(0,4).map(card).join("")}</div>
+  ${sectionHead("Trending Deals","HOT","Most viewed right now")}`:sectionHead(esc(state.cat==="All"?"Latest Deals":state.cat),"","")}
+  <p class="result-count" id="count"></p>
+  <div class="deal-grid" id="grid"></div>
  </div>`;
  const grid=document.getElementById("grid"),count=document.getElementById("count");
  function render(){const list=filtered();count.textContent=list.length+" deal"+(list.length===1?"":"s")+" found";
-  grid.innerHTML=list.length?list.map(card).join(""):'<div class="empty">No deals match your search yet. Try another keyword — or <a href="#/submit" style="color:var(--accent2)">submit this deal</a>.</div>';}
+  grid.innerHTML=list.length?list.map(card).join(""):'<div class="empty">No deals match your search yet. Try another keyword — or <a href="#/submit">submit this deal</a>.</div>';}
  document.getElementById("sort").value=state.sort;
  document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value;render();});
  document.getElementById("qbtn").addEventListener("click",render);
  document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
- document.querySelectorAll("#chips .chip").forEach(ch=>ch.addEventListener("click",()=>{state.cat=ch.dataset.cat;home();}));
+ document.querySelectorAll(".topic-chip").forEach(ch=>ch.addEventListener("click",()=>{state.cat=ch.dataset.cat;home();}));
  render();window.scrollTo(0,0);
 }
 function dealPage(id){
  const d=DEALS.find(x=>x.id===id);
- if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/" style="color:var(--accent2)">Browse all deals →</a></p></div>';return;}
- const related=DEALS.filter(x=>x.cat===d.cat&&x.id!==d.id).slice(0,3);
- app.innerHTML=`<div class="wrap">
-  <div class="deal-head">
-   <div class="card-top"><div class="logo" style="background:${d.color};width:56px;height:56px;font-size:23px">${d.letter}</div>
-   <div class="badges"><span class="badge b-active">Active</span>${d.trend?'<span class="badge b-trend">Trending</span>':""}<span class="badge b-cat">${esc(d.cat)}</span></div></div>
-   <h1>${esc(d.title)}</h1>
-   <div class="meta-line"><span>by @freeatlas</span><span>Updated ${d.updated}</span><span>👁 ${d.views} views</span><span>${esc(d.cat)}</span></div>
-   <p style="color:var(--muted);margin-top:14px;max-width:720px">${esc(d.desc)}</p>
-   <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap"><a class="btn btn-primary" href="${d.claim}" target="_blank" rel="noopener">Claim this deal ↗</a><a class="btn" href="${d.site}" target="_blank" rel="noopener">Official site</a></div>
+ if(!d){app.innerHTML='<div class="wrap prose"><h1>Deal not found</h1><p>This deal may have expired. <a href="#/">Browse all deals →</a></p></div>';return;}
+ const related=DEALS.filter(x=>x.cat===d.cat&&x.id!==d.id).slice(0,4);
+ const isMuse=d.id==="muse-ai";
+ app.innerHTML=`<div class="wrap page-body">
+  <nav class="crumbs"><a href="#/">Home</a> › <a href="#/category/${encodeURIComponent(d.cat)}">${esc(d.cat)}</a> › <span>${esc(d.name)}</span></nav>
+  <div class="deal-layout"><div class="deal-main">
+   <div class="deal-title-row"><span class="logo-tile lg" style="background:${d.color}">${d.letter}</span>
+    <div><h1>${esc(d.title)}</h1>
+    <div class="byline">by <b>@freeatlas</b> · Updated ${d.updated} · 👁 ${d.views} views · ${esc(d.cat)} · <span class="meta-dot">● Active</span>${d.trend?' · <span class="tag tag-hot">Trending</span>':""}</div></div></div>
+   <div class="fact-grid">
+    <div><span>Deal type</span><b>${esc(d.cat)}</b></div>
+    <div><span>Eligibility</span><b>${isMuse?"New users · 18+":"See official terms"}</b></div>
+    <div><span>Verification</span><b>${isMuse?"Instant / Promo Code":"Instant signup"}</b></div>
+    <div><span>Payment method</span><b>No card to start</b></div>
+    <div><span>Entity rules</span><b>Solo / Any entity</b></div>
+    <div><span>Work email</span><b>Personal / Any email</b></div>
+   </div>
+   <p class="lead">${esc(d.desc)}</p>
+   ${d.deals.map(deal=>`<section class="deal-block">
+    <div class="deal-block-head"><span class="deal-label">${deal.label.toUpperCase()}</span>${deal.active?'<span class="tag tag-active">Active</span>':""}<h2>${esc(deal.title)}</h2></div>
+    <p>${esc(deal.body)}</p>
+    ${deal.pinnedCodes?`<div class="code-list">${deal.pinnedCodes.map((c,i)=>`<div class="code-row">
+      <div class="code-info"><span class="code-val">${c}</span><span class="code-note">★ Featured code ${i+1} · Community shared code. 1 billion Muse tokens for the new user and referrer when redeemed within 48 hours of joining.</span></div>
+      <button class="btn btn-dark btn-sm copy-btn" data-code="${c}">Copy</button></div>`).join("")}</div>
+    <p class="fineprint">Codes are verified before listing and rotated when their uses complete. If a code stops working, try the next one — and share your own code from the feedback form below.</p>`:""}
+    <h3>How to claim</h3>
+    <ol class="steps">${deal.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    <h3>Key Benefits</h3>
+    <ul class="benefits"><li>Free to start — no payment method needed to join.</li><li>Verified by the FreeAtlas team and re-checked daily.</li><li>${isMuse?"1 billion bonus tokens for both sides, up to a 31 billion total cap.":"Official offer — claim directly on the provider's site."}</li></ul>
+    <h3>Eligibility &amp; Requirements</h3>
+    <table class="elig"><tr><th>Requirements</th><td>• No credit card required to start</td></tr>
+    <tr><th>Criteria</th><td>${isMuse?"Redeem within 48 hours of joining. Rollout and account availability may vary by region; 18+.":"Eligibility, limits and regional availability are set by the provider — confirm on the official site."}</td></tr></table>
+   </section>`).join("")}
+   <section class="deal-block feedback-block">
+    <h2>Is this deal working?</h2>
+    <p>Your feedback helps us keep the deals fresh and relevant.</p>
+    <form id="fb">
+     <div class="field"><label for="fb-type">Type</label><select id="fb-type"><option>Suggest improvement</option><option>Share coupon / code</option><option>Report expired deal</option></select></div>
+     <div class="field"><label for="fb-code">Coupon / referral code (optional)</label><input type="text" id="fb-code" placeholder="e.g. ABC123"></div>
+     <div class="field"><label for="fb-msg">Your message</label><textarea id="fb-msg" rows="3" required placeholder="What should we fix or add?"></textarea></div>
+     <button class="btn btn-dark" type="submit">Send feedback</button>
+     <div id="fb-out"></div>
+    </form>
+   </section>
+   <section class="deal-block"><h2>Additional Details</h2>
+    <p><b>Description:</b> ${esc(d.desc)}</p>
+    <p><b>Category:</b> ${esc(d.cat)} · <b>Status:</b> Active · <b>Updated:</b> ${d.updated}</p>
+   </section>
   </div>
-  ${d.deals.map(deal=>`<section class="deal-box">
-   <div class="badges"><span class="badge b-cat">${deal.label}</span>${deal.active?'<span class="badge b-active">Active</span>':""}</div>
-   <h2 style="margin-top:10px">${esc(deal.title)}</h2><p>${esc(deal.body)}</p>
-   ${deal.pinnedCodes?`<div class="codes">${deal.pinnedCodes.map((c,i)=>`<div class="code-row pinned"><div><div class="pin-tag">★ Featured code ${i+1}</div><div class="code-val">${c}</div></div><button class="btn btn-primary btn-sm copy-btn" data-code="${c}">Copy code</button></div>`).join("")}</div>
-   <p style="margin-top:14px;font-size:13.5px">Community codes are verified before listing and rotated when their uses complete. If a code stops working, try the next one and tell us below.</p>`:""}
-   <h3 style="margin-top:22px">How to claim</h3>
-   <div class="steps">${deal.steps.map(s=>`<div class="step"><span>${esc(s)}</span></div>`).join("")}</div>
-  </section>`).join("")}
-  <section class="deal-box">
-   <h2>Feedback & share a coupon</h2>
-   <p>Code not working? Know a better code for ${esc(d.name)}? Tell us — verified submissions get listed.</p>
-   <form id="fb" style="margin-top:18px">
-    <div class="field"><label for="fb-type">Type</label><select id="fb-type"><option>Suggest improvement</option><option>Share coupon / code</option><option>Report expired deal</option></select></div>
-    <div class="field"><label for="fb-code">Coupon / referral code (optional)</label><input type="text" id="fb-code" placeholder="e.g. ABC123"></div>
-    <div class="field"><label for="fb-msg">Your message</label><textarea id="fb-msg" rows="3" required placeholder="What should we fix or add?"></textarea></div>
-    <button class="btn btn-primary" type="submit">Send feedback</button>
-    <div id="fb-out"></div>
-   </form>
-  </section>
-  ${related.length?`<h2 class="section-title">More in ${esc(d.cat)}</h2><div class="grid">${related.map(card).join("")}</div>`:""}
+  <aside class="deal-side">
+   <div class="side-card"><span class="logo-tile lg" style="background:${d.color}">${d.letter}</span>
+    <h3>${esc(d.name)}</h3><p>${esc(d.cat)} · 👁 ${d.views} views</p>
+    <a class="btn btn-primary btn-block" href="${d.claim}" target="_blank" rel="noopener">Claim Deal ↗</a>
+    <a class="btn btn-ghost btn-block" href="${d.site}" target="_blank" rel="noopener">Official site</a>
+    <p class="fineprint">Always confirm the offer on the official site before claiming.</p></div>
+   <div class="side-card"><h3>Share your code</h3><p>Have a working code for ${esc(d.name)}? Share it below and we may feature it on this page.</p><a class="btn btn-ghost btn-block" href="#/submit">Submit a Deal</a></div>
+  </aside></div>
+  ${related.length?`${sectionHead("More in "+esc(d.cat),"","")}<div class="deal-grid">${related.map(card).join("")}</div>`:""}
  </div>`;
  document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
    try{await navigator.clipboard.writeText(b.dataset.code);}catch(e){const ta=document.createElement("textarea");ta.value=b.dataset.code;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
-   b.textContent="Copied ✓";toast("Code "+b.dataset.code+" copied — paste it within 48 hours of joining");setTimeout(()=>b.textContent="Copy code",2200);}));
+   b.textContent="Copied ✓";toast("Code "+b.dataset.code+" copied — paste it within 48 hours of joining");setTimeout(()=>b.textContent="Copy",2200);}));
  document.getElementById("fb").addEventListener("submit",e=>{e.preventDefault();
    const entry={deal:d.id,type:document.getElementById("fb-type").value,code:document.getElementById("fb-code").value.trim(),msg:document.getElementById("fb-msg").value.trim(),at:new Date().toISOString()};
    const all=JSON.parse(localStorage.getItem("freeatlas_feedback")||"[]");all.push(entry);localStorage.setItem("freeatlas_feedback",JSON.stringify(all));
@@ -229,40 +265,49 @@ function dealPage(id){
  window.scrollTo(0,0);
 }
 function submitPage(){
- app.innerHTML=`<div class="wrap"><div class="prose" style="padding-bottom:24px;text-align:center">
-  <h1>Submit a <em>deal</em></h1><p>Know a free deal, credit or referral code builders should see? Send it in. Every submission is reviewed and verified before publishing — usually within 2–24 hours.</p></div>
-  <div class="form-card"><form id="submit-form">
-   <div class="field"><label for="s-title">Deal title *</label><input type="text" id="s-title" required placeholder="e.g. ToolName — Free Plan for Startups"></div>
+ app.innerHTML=`<div class="wrap page-body"><div class="submit-layout">
+  <div class="submit-main"><h1>Submit a Deal</h1>
+  <p class="lead">Know a free deal, credit or referral code builders should see? Send it in — every submission is reviewed and verified before publishing, usually within 2–24 hours.</p>
+  <form id="submit-form" class="form-card">
+   <div class="field"><label for="s-title">What's the deal? *</label><input type="text" id="s-title" required placeholder="The deal name, discount, or offer headline"></div>
+   <div class="field"><label for="s-desc">Deal details *</label><textarea id="s-desc" rows="4" required placeholder="Include any coupon code, how to redeem, or who qualifies."></textarea></div>
    <div class="field"><label for="s-cat">Category *</label><select id="s-cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></div>
    <div class="field"><label for="s-code">Referral / coupon code</label><input type="text" id="s-code" placeholder="Optional"></div>
-   <div class="field"><label for="s-claim">Claim link *</label><input type="url" id="s-claim" required placeholder="https://…"></div>
-   <div class="field"><label for="s-site">Official website</label><input type="url" id="s-site" placeholder="https://…"></div>
-   <div class="field"><label for="s-desc">Description *</label><textarea id="s-desc" rows="4" required placeholder="What does the user get, and how do they claim it? Be specific and truthful."></textarea></div>
-   <div class="field"><label for="s-email">Your email *</label><input type="email" id="s-email" required placeholder="you@example.com"></div>
-   <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px">Guidelines: legitimate, currently active deals only. No duplicates, no spam, no self-promotion without a real offer. Your email is only used to clarify details or notify you when verified.</p>
-   <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Submit deal for review</button>
+   <div class="field"><label for="s-claim">Link to claim deal *</label><input type="url" id="s-claim" required placeholder="Direct claim URL, signup link, or redemption page"></div>
+   <div class="field"><label for="s-site">Deal page link (optional)</label><input type="url" id="s-site" placeholder="Official product, pricing page, or announcement source"></div>
+   <div class="field"><label for="s-email">Your email *</label><input type="email" id="s-email" required placeholder="We'll use this to clarify details or notify you when verified"></div>
+   <label class="check"><input type="checkbox" required> I confirm this is a legitimate deal and agree to the submission guidelines.</label>
+   <button class="btn btn-primary btn-block" type="submit">Submit Deal</button>
    <div id="s-out"></div>
-  </form></div><div style="height:56px"></div></div>`;
+  </form></div>
+  <aside class="deal-side"><div class="side-card"><h3>Submission Guidelines</h3>
+   <ul class="guide"><li>Only submit <b>legitimate, currently active</b> digital discounts, developer deals, or student offers.</li>
+   <li><b>No duplicate deals</b> — please search for the deal on FreeAtlas before posting.</li>
+   <li><b>No self-promotion / spam</b> — submissions must be real offers from reputable services.</li>
+   <li>We review and verify all submissions before publishing.</li></ul></div></aside>
+ </div></div>`;
  document.getElementById("submit-form").addEventListener("submit",e=>{e.preventDefault();
   const entry={title:document.getElementById("s-title").value.trim(),cat:document.getElementById("s-cat").value,code:document.getElementById("s-code").value.trim(),claim:document.getElementById("s-claim").value.trim(),site:document.getElementById("s-site").value.trim(),desc:document.getElementById("s-desc").value.trim(),email:document.getElementById("s-email").value.trim(),at:new Date().toISOString(),status:"pending review"};
   const all=JSON.parse(localStorage.getItem("freeatlas_submissions")||"[]");all.push(entry);localStorage.setItem("freeatlas_submissions",JSON.stringify(all));
   const mail="mailto:pankachray07@gmail.com?subject="+encodeURIComponent("FreeAtlas deal submission: "+entry.title)+"&body="+encodeURIComponent(entry.title+"\nCategory: "+entry.cat+"\nCode: "+(entry.code||"-")+"\nClaim: "+entry.claim+"\nSite: "+(entry.site||"-")+"\n\n"+entry.desc+"\n\nFrom: "+entry.email);
-  document.getElementById("s-out").innerHTML=`<div class="success"><strong>Deal submitted!</strong> Thanks for sharing — your submission is now pending review and will appear on FreeAtlas once verified.<br><br>Want it reviewed faster? <a href="${mail}" style="color:#fff;text-decoration:underline">Also email it to our team</a>.</div>`;
+  document.getElementById("s-out").innerHTML=`<div class="success"><strong>Deal submitted!</strong> Thanks for sharing — your submission is now pending review and will appear on FreeAtlas once verified.<br><br>Want it reviewed faster? <a href="${mail}">Also email it to our team</a>.</div>`;
   e.target.reset();toast("Deal submitted — pending review");});
  window.scrollTo(0,0);
 }
 function categoriesPage(){
- app.innerHTML=`<div class="wrap"><div class="prose" style="padding-bottom:8px"><h1>Categories</h1><p>Every free deal on FreeAtlas, organised by what you are building.</p></div>
- <div class="cat-grid">${CATS.map(c=>{const n=DEALS.filter(d=>d.cat===c).length;return `<a class="cat-card" href="#/category/${encodeURIComponent(c)}"><h3>${c}</h3><p>${CAT_DESC[c]}</p><p style="margin-top:12px;color:var(--accent2);font-weight:700">${n} live deal${n===1?"":"s"} →</p></a>`;}).join("")}</div></div>`;
+ app.innerHTML=`<div class="wrap page-body"><h1 class="page-title">Categories</h1>
+ <p class="lead">Every free deal on FreeAtlas, organised by what you are building.</p>
+ <div class="cat-grid">${CATS.map(c=>{const n=DEALS.filter(d=>d.cat===c).length;return `<a class="cat-card" href="#/category/${encodeURIComponent(c)}"><h3>${c}</h3><p>${CAT_DESC[c]}</p><span class="cat-count">${n} deal${n===1?"":"s"}</span></a>`;}).join("")}</div>
+ ${sectionHead("Trending Deals","HOT","")}<div class="deal-grid">${DEALS.filter(d=>d.trend).slice(0,4).map(card).join("")}</div></div>`;
  window.scrollTo(0,0);
 }
 const PAGES={
  about:{t:"About FreeAtlas",b:`<p>FreeAtlas is a map to the free internet for builders: verified free deals, startup credits and referral codes for AI and developer tools, in one place.</p><h2>Why we exist</h2><p>Great tools give away real value — free tiers, credits, referral bonuses — but the offers are scattered, expire quietly, and are buried under marketing. We collect them, verify them, and keep them updated daily so a solo founder in any city can build like a funded team.</p><h2>How it works</h2><ul><li>We research and verify every deal before listing it.</li><li>Community codes are checked and rotated when their uses complete.</li><li>Anyone can submit a deal; nothing goes live without review.</li></ul>`},
  editorial:{t:"Editorial Policy",b:`<p>Trust is the whole product. This is how FreeAtlas keeps listings honest.</p><h2>Verification</h2><ul><li>Every deal is checked against the official site before publishing.</li><li>We never invent prices, credit amounts or expiry dates.</li><li>Referral offers state the real reward for both sides, including caps and time windows.</li></ul><h2>Updates</h2><p>Deals change frequently. We update listings daily, mark expired promotions, and remove inaccurate information when we discover a change. Codes can be changed or disabled by their owners without notice.</p><h2>Submissions</h2><p>Community submissions are reviewed before publishing. Duplicate, spam or misleading submissions are rejected.</p>`},
  terms:{t:"Terms of Use",b:`<p>By using FreeAtlas you agree to these terms.</p><h2>The service</h2><p>FreeAtlas lists third-party deals, credits and referral codes for information only. We are not the provider of any listed offer; claiming a deal creates a relationship between you and that provider under their terms.</p><h2>Accuracy</h2><p>We work to keep listings accurate and current, but offers can change or expire without notice. Always confirm details on the official site before claiming.</p><h2>Submissions</h2><p>You may only submit deals and codes you have the right to share, and they must be truthful and currently active.</p><h2>Liability</h2><p>FreeAtlas is provided as-is, without warranties. To the extent permitted by law, we are not liable for losses arising from third-party offers.</p>`},
- contact:{t:"Contact",b:`<p>Questions, corrections, or a deal we should list?</p><h2>Email</h2><p>Write to <a href="mailto:pankachray07@gmail.com" style="color:var(--accent2)">pankachray07@gmail.com</a> — we read everything.</p><h2>Submit a deal</h2><p>The fastest route is the <a href="#/submit" style="color:var(--accent2)">Submit Deal form</a>. Submissions are usually reviewed within 2–24 hours.</p>`}
+ contact:{t:"Contact",b:`<p>Questions, corrections, or a deal we should list?</p><h2>Email</h2><p>Write to <a href="mailto:pankachray07@gmail.com">pankachray07@gmail.com</a> — we read everything.</p><h2>Submit a deal</h2><p>The fastest route is the <a href="#/submit">Submit Deal form</a>. Submissions are usually reviewed within 2–24 hours.</p>`}
 };
-function staticPage(key){const p=PAGES[key];app.innerHTML=`<div class="wrap"><div class="prose"><h1>${p.t}</h1>${p.b}</div></div>`;window.scrollTo(0,0);}
+function staticPage(key){const p=PAGES[key];app.innerHTML=`<div class="wrap page-body"><div class="prose"><h1>${p.t}</h1>${p.b}</div></div>`;window.scrollTo(0,0);}
 function route(){
  const h=location.hash||"#/";
  const parts=h.replace(/^#\//,"").split("/");

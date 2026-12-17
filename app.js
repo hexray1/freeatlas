@@ -627,10 +627,10 @@ function sideHTML(withSearch){
  ${withSearch?`<form class="drawer-search" id="drawer-search"><span class="ds-ico">${ico("search")}</span><input type="text" placeholder="Search deals..." aria-label="Search deals"><button type="submit" aria-label="Search">${ico("arrow","ico-sm")}</button></form>`:""}
  <div class="side-label">TOPICS</div>
  ${TOPICS.map(t=>item(t.ico,t.name,DEALS.filter(t.match).length,"#/topic/"+encodeURIComponent(t.name))).join("")}
- <div class="side-label">CATEGORIES</div>
- ${CATEGORIES.map(c=>item(c.ico,c.name,DEALS.filter(c.match).length,"#/browse/"+encodeURIComponent(c.name))).join("")}
  <div class="side-label">SOURCES</div>
- ${SOURCES.map(x=>item(x.ico,x.name,DEALS.filter(d=>d.source===x.key).length,"#/source/"+x.key)).join("")}`;
+ ${SOURCES.map(x=>item(x.ico,x.name,DEALS.filter(d=>d.source===x.key).length,"#/source/"+x.key)).join("")}
+ <div class="side-label">CATEGORIES</div>
+ ${CATEGORIES.map(c=>item(c.ico,c.name,DEALS.filter(c.match).length,"#/browse/"+encodeURIComponent(c.name))).join("")}`;
 }
 function buildChrome(){
  document.getElementById("sidebar").innerHTML=sideHTML(false);
@@ -690,7 +690,7 @@ function naRow(d,limited){
 }
 function rvRow(d){
  return `<a class="rv-row" href="#/deal/${d.id}">
-  <span class="rv-logo">${logo(d)}<span class="more-deals">+${d.more} Deal${d.more===1?"":"s"}</span></span>
+  <span class="rv-logo">${logo(d)}${d.more>1?'<span class="more-deals">+'+d.more+' Deals</span>':""}</span>
   <span class="rv-main">
    <span class="rv-meta"><span class="rv-brand">${esc(d.name)}</span><span>#${esc(d.cat)}</span>${d.views&&d.views!=="0"?'<span class="rv-m" title="Catalogue popularity views">'+ico("eye","ico-sm")+" "+d.views+" catalogue views</span>":""}${d.clicks&&d.clicks!=="0"?'<span class="rv-m">'+ico("check","ico-sm")+" "+d.clicks+" clicks</span>":""}<span class="rv-m">${ico("clock","ico-sm")} ${d.dateLabel}</span>${d.trend?'<span class="rv-expires">'+ico("timer","ico-sm")+' Limited time</span>':""}</span>
    <span class="rv-title" style="display:block">${esc(d.title)}</span>
@@ -840,14 +840,17 @@ function listPage(title,filter,shown,opts){
  let srcChips="";
  if(opts.sourceKey){
   const counts={};DEALS.forEach(d=>{if(d.source===opts.sourceKey)counts[d.sourceCategory]=(counts[d.sourceCategory]||0)+1;});
-  let cats=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const cats=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const total=cats.reduce((a,[,n])=>a+n,0);
-  if(cats.length>48){const top=cats.slice(0,48);
-    if(opts.activeCat&&!top.some(([n])=>n===opts.activeCat)){const hit=cats.find(([n])=>n===opts.activeCat);if(hit)top.push(hit);}
-    cats=top;}
+  const chip=([n,c])=>`<a class="rv-pill ${opts.activeCat===n?"active":""}" href="#/source/${opts.sourceKey}/${encodeURIComponent(n)}">${esc(n)} ${c.toLocaleString()}</a>`;
+  let head=cats.slice(0,16),rest=cats.slice(16);
+  if(opts.activeCat&&!head.some(([n])=>n===opts.activeCat)){
+    const hit=rest.find(([n])=>n===opts.activeCat);
+    if(hit){head=[...head,hit];rest=rest.filter(([n])=>n!==opts.activeCat);}}
   srcChips=`<div class="rv-filters sub-chips" role="navigation" aria-label="Source categories">
    <a class="rv-pill ${!opts.activeCat?"active":""}" href="#/source/${opts.sourceKey}">All ${total.toLocaleString()}</a>
-   ${cats.map(([n,c])=>`<a class="rv-pill ${opts.activeCat===n?"active":""}" href="#/source/${opts.sourceKey}/${encodeURIComponent(n)}">${esc(n)} ${c.toLocaleString()}</a>`).join("")}
+   ${head.map(chip).join("")}
+   ${rest.length?`<span class="chips-rest" hidden>${rest.map(chip).join("")}</span><button type="button" class="rv-pill chips-toggle" aria-expanded="false">Show all categories (${rest.length.toLocaleString()} more)</button>`:""}
   </div>`;
  }
  const chips=srcChips||(subs.length?`<div class="rv-filters sub-chips" role="navigation" aria-label="${esc(opts.topicName)} subtopics">
@@ -865,6 +868,13 @@ function listPage(title,filter,shown,opts){
   </section></div>`;
  const more=document.getElementById("list-more");
  if(more)more.addEventListener("click",()=>listPage(title,filter,limit+96,opts));
+ const ct=document.querySelector(".chips-toggle");
+ if(ct)ct.addEventListener("click",()=>{
+   const restEl=document.querySelector(".chips-rest");
+   const open=restEl.hidden;
+   restEl.hidden=!open;ct.setAttribute("aria-expanded",String(open));
+   ct.textContent=open?"Show fewer categories":ct.dataset.label;});
+ if(ct)ct.dataset.label=ct.textContent;
  if(!shown)window.scrollTo(0,0);
 }
 function dealPage(id){
@@ -1043,7 +1053,12 @@ function route(){
    else if(sub&&!(SUBTOPICS[n]||[]).some(([x])=>x===sub))notFound("Subtopic");
    else listPage(sub?n+" · "+sub:n,{type:"topic",name:n,sub},0,{topicName:n,activeSub:sub});}
  else if(parts[0]==="source"){const src=SOURCES.find(x=>x.key===parts[1]);
-   const cat=parts[2]?decodeURIComponent(parts[2]):null;
+   let cat=parts[2]?decodeURIComponent(parts[2]):null;
+   if(src&&cat&&!DEALS.some(d=>d.source===src.key&&d.sourceCategory===cat)){
+     const alias={"misc":"miscellaneous"};
+     const key=s=>(alias[String(s).toLowerCase()]||String(s).toLowerCase());
+     const hit=DEALS.find(d=>d.source===src.key&&key(d.sourceCategory)===key(cat));
+     cat=hit?hit.sourceCategory:cat;}
    if(!src)notFound("Source");
    else if(cat&&!DEALS.some(d=>d.source===src.key&&d.sourceCategory===cat))notFound("Category");
    else listPage(cat?src.name+" · "+cat:src.name,{type:"source",name:src.key,cat},0,{subtitle:src.blurb,sourceKey:src.key,activeCat:cat});}
@@ -1326,6 +1341,7 @@ function _hydrate(d){
   const vd=d.verifiedTs?new Date(d.verifiedTs):null;
   d.dateLabel=vd?months[vd.getUTCMonth()]+" "+vd.getUTCDate():"Verified";
   d.updated=d.verified||"Recently";
+  d.added=d.verified||d.updated; d.lastChecked=d.verified||d.updated;
   d.views="0"; d.clicks="0";
   d.trend=(d.valueUsd||0)>=10000?1:0;
   d.deals=[{label:"Deal 1",title:d.offer,active:true,

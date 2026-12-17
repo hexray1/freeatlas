@@ -430,7 +430,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#33415e;border-colo
 }
 
 /* 16 Dec scroll re-test fixes: radar mobile stack, code font, search, brands */
-.code-val,.code-pill b{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-feature-settings:"zero" 1;letter-spacing:.08em}
+.code-val,.code-pill b{font-family:"JetBrains Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-feature-settings:"zero" 1;font-variant-numeric:slashed-zero;letter-spacing:.08em}
 .search-hero{padding-bottom:0}
 .search-clear{color:var(--blue);font-weight:600}
 .search-results{margin-top:18px}
@@ -453,3 +453,9 @@ html[data-theme="dark"] .brand-count{background:#232f47}
 .brand-tools select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:600;background:#fff;color:var(--ink);outline:none;cursor:pointer}
 .brand-tools select:focus-visible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
 html[data-theme="dark"] .brand-tools select{background:#131c2e;color:var(--ink)}
+
+/* 17 Dec scroll-test fixes: compact source chips, drawer scroll */
+.chips-rest{display:contents}
+.chips-rest[hidden]{display:none}
+.chips-toggle{border:none;cursor:pointer;font-family:inherit}
+.drawer{height:100dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

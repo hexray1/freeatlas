@@ -44,6 +44,35 @@ const SOURCES = [
 const clean = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const normName = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const slug = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
+/* Category/tag case-variant merge (17 Dec scroll-test fix):
+   "API"+"api", "AI"+"ai", "IDE"+"ide", "Miscellaneous"+"misc" ek hi chip.
+   Display naam sabse zyada baar aane wala variant; barabari par zyada
+   capital wala (API-testing > api-testing). */
+const CATEGORY_ALIASES = { misc: "Miscellaneous", miscellaneous: "Miscellaneous" };
+const catKey = (v) => {
+  const k = clean(v, 60).toLowerCase();
+  return (CATEGORY_ALIASES[k] || k).toLowerCase();
+};
+function canonicalMap(values) {
+  const variants = new Map(); // key -> Map(variant -> count)
+  for (const v of values) {
+    const name = clean(v, 60); if (!name) continue;
+    const k = catKey(name);
+    if (!variants.has(k)) variants.set(k, new Map());
+    const m = variants.get(k); m.set(name, (m.get(name) || 0) + 1);
+  }
+  const out = new Map();
+  for (const [k, m] of variants) {
+    const alias = CATEGORY_ALIASES[k];
+    const acronym = [...m.keys()].find((v) => /^[A-Z][A-Z0-9-]{1,5}$/.test(v));
+    const best = alias || acronym || [...m.entries()]
+      .sort((a, b) => (b[1] * 100 + (b[0].match(/[A-Z]/g) || []).length)
+                     - (a[1] * 100 + (a[0].match(/[A-Z]/g) || []).length))[0][0];
+    out.set(k, best);
+  }
+  return out;
+}
+const canonical = (map, v) => map.get(catKey(v)) || clean(v, 60);
 function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } }
 function normClaim(u) {
   try {
@@ -262,7 +291,7 @@ function toDeal(src, raw, usedIds) {
     topic: topicOf(raw.sourceCategory, raw.name, raw.tags),
     category: "Freebies", cats: ["Freebies"], cat: "Developer Tools",
     benefit: "Free tier", eligibility: "See official terms",
-    valueUsd: 0, endsOn: null, verified: TODAY, more: 1,
+    valueUsd: 0, endsOn: null, verified: TODAY, added: TODAY, lastChecked: TODAY, more: 1,
     source: src.key, sourceCategory: clean(raw.sourceCategory, 60),
   };
   if (raw.tags && raw.tags.length) deal.tags = raw.tags.slice(0, 6).map((t) => clean(t, 40));
@@ -283,6 +312,12 @@ for (const src of SOURCES) {
   const { dest, licenceFiles, readmeLicence } = fetchRepo(src);
   console.log(`\n${src.label}: licenceFiles=[${licenceFiles.join(",") || "none"}] readmeLicence=${readmeLicence || "none"}`);
   const parsed = src.key === "free-for-dev" ? parseFreeFor(dest) : parseFreeStuff(dest);
+  const catCanon = canonicalMap(parsed.entries.map((e) => e.sourceCategory));
+  const tagCanon = canonicalMap(parsed.entries.flatMap((e) => e.tags || []));
+  for (const e of parsed.entries) {
+    e.sourceCategory = canonical(catCanon, e.sourceCategory);
+    if (e.tags) e.tags = [...new Set(e.tags.map((t) => canonical(tagCanon, t)))];
+  }
   const usedIds = new Set(pool.all.map((d) => d.id));
   const accepted = []; const dupByOrigin = {}; const dupByRule = {};
   let noDomain = 0;

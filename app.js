@@ -456,6 +456,16 @@ const TOPICS=[
  {name:"Miscellaneous",ico:ico("shapes"),match:d=>d.topic==="Miscellaneous"}
 ];
 const inCats=(d,n)=>(d.cats||[d.category]).includes(n);
+/* naye sources (17 Dec 2026): alag pehchan, design same */
+const SOURCES=[
+ {key:"free-for-dev",name:"Free-for.dev",ico:ico("layers"),site:"https://free-for.dev/",
+  blurb:"Free developer tiers listed via Free-for.dev, grouped by their original categories.",
+  credit:'Listed via <a href="https://free-for.dev/" target="_blank" rel="noopener">Free-for.dev</a> — name, official link and category are factual data; the description is FreeAtlas\'s own.'},
+ {key:"freestuff-dev",name:"FreeStuff.dev",ico:ico("gift"),site:"https://freestuff.dev/",
+  blurb:"Free developer tools listed via FreeStuff.dev (MIT License), grouped by their original tags.",
+  credit:'Listed via <a href="https://freestuff.dev/" target="_blank" rel="noopener">FreeStuff.dev</a> (MIT License) — the description is FreeAtlas\'s own.'}
+];
+const sourceOf=d=>SOURCES.find(x=>x.key===d.source);
 const CATEGORIES=[
  {name:"Freebies",ico:ico("gift"),match:d=>inCats(d,"Freebies")},
  {name:"Discounts",ico:ico("percent"),match:d=>inCats(d,"Discounts")},
@@ -596,7 +606,7 @@ const brandLogo=(domain,name)=>`<img class="chip-logo" src="${logoUrl(domain,64)
 let state={q:"",filter:null,rvSort:"latest",rvPage:1};
 const RV_PER=8;
 function matches(d){
- if(state.q && !(d.name+" "+d.title+" "+d.desc+" "+d.cat+" "+(d.offer||"")+" "+(d.topic||"")).toLowerCase().includes(state.q.toLowerCase()))return false;
+ if(state.q && !(d.name+" "+d.title+" "+d.desc+" "+d.cat+" "+(d.offer||"")+" "+(d.topic||"")+" "+(d.sourceCategory||"")+" "+((d.tags||[]).join(" "))).toLowerCase().includes(state.q.toLowerCase()))return false;
  if(state.filter){const f=state.filter;
   if(f.type==="cat")return d.cat===f.name;
   if(f.type==="topic")return d.topic===f.name&&(!f.sub||(d.subtopics||[]).includes(f.sub));
@@ -607,6 +617,7 @@ function matches(d){
   if(f.type==="student")return !!d.student;
   if(f.type==="startup")return !!d.startup;
   if(f.type==="expiring")return !!d.endsOn&&d.endsOn>=todayIST();
+  if(f.type==="source")return d.source===f.name&&(!f.cat||d.sourceCategory===f.cat);
  }
  return true;
 }
@@ -617,7 +628,9 @@ function sideHTML(withSearch){
  <div class="side-label">TOPICS</div>
  ${TOPICS.map(t=>item(t.ico,t.name,DEALS.filter(t.match).length,"#/topic/"+encodeURIComponent(t.name))).join("")}
  <div class="side-label">CATEGORIES</div>
- ${CATEGORIES.map(c=>item(c.ico,c.name,DEALS.filter(c.match).length,"#/browse/"+encodeURIComponent(c.name))).join("")}`;
+ ${CATEGORIES.map(c=>item(c.ico,c.name,DEALS.filter(c.match).length,"#/browse/"+encodeURIComponent(c.name))).join("")}
+ <div class="side-label">SOURCES</div>
+ ${SOURCES.map(x=>item(x.ico,x.name,DEALS.filter(d=>d.source===x.key).length,"#/source/"+x.key)).join("")}`;
 }
 function buildChrome(){
  document.getElementById("sidebar").innerHTML=sideHTML(false);
@@ -650,7 +663,7 @@ function buildChrome(){
   </nav>
   <div class="footer-social"><a href="https://x.com/pankachray" target="_blank" rel="noopener" aria-label="FreeAtlas on X">${ico("xlogo","ico-lg")}</a><a href="mailto:pankachray07@gmail.com" aria-label="Email">${ico("mail","ico-lg")}</a></div>
   <p class="trademark">All product names, logos, and trademarks belong to their respective owners. They appear on FreeAtlas only to identify the offers listed, and their use does not imply any affiliation, sponsorship, or endorsement unless clearly stated.</p>
-  <p class="copyright">© 2026 FreeAtlas. · Logos provided by <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a><br>Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+  <p class="copyright">© 2026 FreeAtlas. · Logos provided by <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a><br>Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.<br>Free-tier listings via <a href="https://free-for.dev/" target="_blank" rel="noopener">Free-for.dev</a> and <a href="https://freestuff.dev/" target="_blank" rel="noopener">FreeStuff.dev</a> (MIT License); descriptions are our own.</p>
  </div>`;
  const overlay=document.getElementById("overlay");
  if(window.__chromeBound){const ds0=document.getElementById("drawer-search");if(ds0&&!ds0.dataset.bound){ds0.dataset.bound=1;ds0.addEventListener("submit",e=>{e.preventDefault();const q=ds0.querySelector("input").value.trim();document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));overlay.classList.remove("show");location.hash="#/search/"+encodeURIComponent(q);});}return;}
@@ -824,10 +837,23 @@ function listPage(title,filter,shown,opts){
  const limit=shown||48;
  const subs=opts.topicName?(SUBTOPICS[opts.topicName]||[]).map(([n])=>({name:n,
    count:DEALS.filter(d=>d.topic===opts.topicName&&(d.subtopics||[]).includes(n)).length})).filter(x=>x.count>0):[];
- const chips=subs.length?`<div class="rv-filters sub-chips" role="navigation" aria-label="${esc(opts.topicName)} subtopics">
+ let srcChips="";
+ if(opts.sourceKey){
+  const counts={};DEALS.forEach(d=>{if(d.source===opts.sourceKey)counts[d.sourceCategory]=(counts[d.sourceCategory]||0)+1;});
+  let cats=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const total=cats.reduce((a,[,n])=>a+n,0);
+  if(cats.length>48){const top=cats.slice(0,48);
+    if(opts.activeCat&&!top.some(([n])=>n===opts.activeCat)){const hit=cats.find(([n])=>n===opts.activeCat);if(hit)top.push(hit);}
+    cats=top;}
+  srcChips=`<div class="rv-filters sub-chips" role="navigation" aria-label="Source categories">
+   <a class="rv-pill ${!opts.activeCat?"active":""}" href="#/source/${opts.sourceKey}">All ${total.toLocaleString()}</a>
+   ${cats.map(([n,c])=>`<a class="rv-pill ${opts.activeCat===n?"active":""}" href="#/source/${opts.sourceKey}/${encodeURIComponent(n)}">${esc(n)} ${c.toLocaleString()}</a>`).join("")}
+  </div>`;
+ }
+ const chips=srcChips||(subs.length?`<div class="rv-filters sub-chips" role="navigation" aria-label="${esc(opts.topicName)} subtopics">
    <a class="rv-pill ${!opts.activeSub?"active":""}" href="#/topic/${encodeURIComponent(opts.topicName)}">All ${DEALS.filter(d=>d.topic===opts.topicName).length.toLocaleString()}</a>
    ${subs.map(x=>`<a class="rv-pill ${opts.activeSub===x.name?"active":""}" href="#/topic/${encodeURIComponent(opts.topicName)}/${encodeURIComponent(x.name)}">${esc(x.name)} ${x.count.toLocaleString()}</a>`).join("")}
-  </div>`:"";
+  </div>`:"");
  app.innerHTML=`<div class="wrap page-body">
   <section class="hero"><h1>${esc(title)}</h1>
   <p class="hero-sub">${opts.subtitle?esc(opts.subtitle)+" ":""}${list.length.toLocaleString()} verified deal${list.length===1?"":"s"}, updated daily.</p>
@@ -889,7 +915,7 @@ function dealPage(id){
    </section>
    <section class="deal-block"><h2>Additional Details</h2>
     <p><b>Description:</b> ${esc(d.desc)}</p>
-    <p><b>Category:</b> ${esc(d.cat)} · <b>Status:</b> Active · <b>Updated:</b> ${d.updated}</p>${d.source?'<p class="fineprint">Programme data: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>':""}
+    <p><b>Category:</b> ${esc(d.cat)} · <b>Status:</b> Active · <b>Updated:</b> ${d.updated}</p>${d.source?(sourceOf(d)?'<p class="fineprint">'+sourceOf(d).credit+(d.sourceCategory?' Category: '+esc(d.sourceCategory)+'.':"")+'</p>':'<p class="fineprint">Programme data: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>'):""}
    </section>
   </div>
   <aside class="deal-side">
@@ -994,8 +1020,8 @@ function brandsPage(){
  if(more)more.addEventListener("click",()=>{brandState.shown+=480;brandsPage();});
 }
 const PAGES={
- about:{t:"About FreeAtlas",b:`<p>FreeAtlas is a map to the free internet for builders: verified free deals, startup credits and referral codes for AI and developer tools, in one place.</p><h2>Why we exist</h2><p>Great tools give away real value — free tiers, credits, referral bonuses — but the offers are scattered, expire quietly, and are buried under marketing. We collect them, verify them, and keep them updated daily so a solo founder in any city can build like a funded team.</p><h2>How it works</h2><ul><li>We research and verify every deal before listing it.</li><li>Community codes are checked and rotated when their uses complete.</li><li>Anyone can submit a deal; nothing goes live without review.</li></ul><h2>Data sources</h2><p>Our startup programme catalogue includes data from StartupPerks: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Brand logos are provided by Logo.dev.</p>`},
- editorial:{t:"Editorial Policy",b:`<p>Trust is the whole product. This is how FreeAtlas keeps listings honest.</p><h2>Verification</h2><ul><li>Every deal is checked against the official site before publishing.</li><li>We never invent prices, credit amounts or expiry dates.</li><li>Referral offers state the real reward for both sides, including caps and time windows.</li></ul><h2>Updates</h2><p>Deals change frequently. We update listings daily, mark expired promotions, and remove inaccurate information when we discover a change. Codes can be changed or disabled by their owners without notice.</p><h2>Affiliate disclosure</h2><p>Some links may earn FreeAtlas a commission when you buy through them, at no extra cost to you. Commissions never change our verification or ranking.</p><h2>Submissions</h2><p>Community submissions are reviewed before publishing. Duplicate, spam or misleading submissions are rejected.</p><h2>Data sources &amp; attribution</h2><p>Startup programme listings include data from StartupPerks: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We transform categories and descriptions into our own format; programme names, benefit values and official links are factual data from that dataset. Closed or paused programmes are excluded.</p>`},
+ about:{t:"About FreeAtlas",b:`<p>FreeAtlas is a map to the free internet for builders: verified free deals, startup credits and referral codes for AI and developer tools, in one place.</p><h2>Why we exist</h2><p>Great tools give away real value — free tiers, credits, referral bonuses — but the offers are scattered, expire quietly, and are buried under marketing. We collect them, verify them, and keep them updated daily so a solo founder in any city can build like a funded team.</p><h2>How it works</h2><ul><li>We research and verify every deal before listing it.</li><li>Community codes are checked and rotated when their uses complete.</li><li>Anyone can submit a deal; nothing goes live without review.</li></ul><h2>Data sources</h2><p>Our startup programme catalogue includes data from StartupPerks: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Brand logos are provided by Logo.dev.</p><p>Free-tier developer listings also come via <a href="https://free-for.dev/" target="_blank" rel="noopener">Free-for.dev</a> and <a href="https://freestuff.dev/" target="_blank" rel="noopener">FreeStuff.dev</a> (MIT License). For those, we list the tool name, official link and category, and write descriptions in our own words.</p>`},
+ editorial:{t:"Editorial Policy",b:`<p>Trust is the whole product. This is how FreeAtlas keeps listings honest.</p><h2>Verification</h2><ul><li>Every deal is checked against the official site before publishing.</li><li>We never invent prices, credit amounts or expiry dates.</li><li>Referral offers state the real reward for both sides, including caps and time windows.</li></ul><h2>Updates</h2><p>Deals change frequently. We update listings daily, mark expired promotions, and remove inaccurate information when we discover a change. Codes can be changed or disabled by their owners without notice.</p><h2>Affiliate disclosure</h2><p>Some links may earn FreeAtlas a commission when you buy through them, at no extra cost to you. Commissions never change our verification or ranking.</p><h2>Submissions</h2><p>Community submissions are reviewed before publishing. Duplicate, spam or misleading submissions are rejected.</p><h2>Data sources &amp; attribution</h2><p>Startup programme listings include data from StartupPerks: Data from <a href="https://startupperks.co" target="_blank" rel="noopener">StartupPerks</a> (https://startupperks.co), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We transform categories and descriptions into our own format; programme names, benefit values and official links are factual data from that dataset. Closed or paused programmes are excluded.</p><p>Free-tier listings via <a href="https://free-for.dev/" target="_blank" rel="noopener">Free-for.dev</a> and <a href="https://freestuff.dev/" target="_blank" rel="noopener">FreeStuff.dev</a> (MIT License, as stated in its repository) are credited on each deal page; names, official links and categories are factual data and descriptions are written by FreeAtlas, never copied. Paid-only listings are excluded.</p>`},
  terms:{t:"Terms of Use",b:`<p>By using FreeAtlas you agree to these terms.</p><h2>The service</h2><p>FreeAtlas lists third-party deals, credits and referral codes for information only. We are not the provider of any listed offer; claiming a deal creates a relationship between you and that provider under their terms.</p><h2>Accuracy</h2><p>We work to keep listings accurate and current, but offers can change or expire without notice. Always confirm details on the official site before claiming.</p><h2>Privacy</h2><p>Form submissions are stored to review deals and send the newsletter you asked for. We do not sell personal data.</p><h2>Submissions</h2><p>You may only submit deals and codes you have the right to share, and they must be truthful and currently active.</p><h2>Liability</h2><p>FreeAtlas is provided as-is, without warranties. To the extent permitted by law, we are not liable for losses arising from third-party offers.</p>`},
  contact:{t:"Contact",b:`<p>Questions, corrections, or a deal we should list?</p><h2>Email</h2><p>Write to <a href="mailto:pankachray07@gmail.com">pankachray07@gmail.com</a> — we read everything.</p><h2>Submit a deal</h2><p>The fastest route is the <a href="#/submit">Submit Deal form</a>. Submissions are usually reviewed within 2–24 hours.</p>`}
 };
@@ -1016,6 +1042,11 @@ function route(){
    if(!TOPICS.some(t=>t.name===n))notFound("Topic");
    else if(sub&&!(SUBTOPICS[n]||[]).some(([x])=>x===sub))notFound("Subtopic");
    else listPage(sub?n+" · "+sub:n,{type:"topic",name:n,sub},0,{topicName:n,activeSub:sub});}
+ else if(parts[0]==="source"){const src=SOURCES.find(x=>x.key===parts[1]);
+   const cat=parts[2]?decodeURIComponent(parts[2]):null;
+   if(!src)notFound("Source");
+   else if(cat&&!DEALS.some(d=>d.source===src.key&&d.sourceCategory===cat))notFound("Category");
+   else listPage(cat?src.name+" · "+cat:src.name,{type:"source",name:src.key,cat},0,{subtitle:src.blurb,sourceKey:src.key,activeCat:cat});}
  else if(parts[0]==="browse"){const n=decodeURIComponent(parts[1]||"");
    if(CATEGORIES.some(c=>c.name===n))listPage(n,{type:"category",name:n},0,{subtitle:BROWSE_DESC[n]});else notFound("Category");}
  else if(parts[0]==="trending")listPage("Trending Deals",{type:"trend"});
@@ -1057,7 +1088,7 @@ const ck=document.createElement("div");ck.id="ctrlk";ck.innerHTML=`<div class="c
 document.body.appendChild(ck);
 let ckIdx=0;
 function ckRender(q){
-  const list=DEALS.filter(d=>(d.name+" "+d.title+" "+d.cat+" "+d.topic).toLowerCase().includes(q.toLowerCase())).slice(0,8);
+  const list=DEALS.filter(d=>(d.name+" "+d.title+" "+d.cat+" "+d.topic+" "+(d.sourceCategory||"")+" "+((d.tags||[]).join(" "))).toLowerCase().includes(q.toLowerCase())).slice(0,8);
   ckIdx=0;
   document.getElementById("ck-results").innerHTML=list.map((d,i)=>`<a class="ck-item ${i===0?"sel":""}" href="#/deal/${d.id}">${logo(d,"sm")}<span><b>${esc(d.name)}</b><small>${esc(d.offer)}</small></span></a>`).join("")||'<div class="ck-empty">No deals found</div>';
 }
@@ -1287,7 +1318,10 @@ function _hydrate(d){
   d.color=palette[hash%palette.length];
   d.letter=(d.name||"?").trim().charAt(0).toUpperCase();
   d.site=d.site||d.claim;
-  d.desc=d.desc||`${d.name} offers ${d.offer} for eligible startups. Eligibility: ${d.eligibility||"see official terms"}. Confirm current terms on the official page before applying.`;
+  const isFreeTierSource=d.source==="free-for-dev"||d.source==="freestuff-dev";
+  d.desc=d.desc||(isFreeTierSource
+    ?`${d.name} has a free tier for developers${d.sourceCategory?` (${d.sourceCategory})`:""}. Free-plan limits and eligibility change often — check the current terms on the official page before you rely on it.`
+    :`${d.name} offers ${d.offer} for eligible startups. Eligibility: ${d.eligibility||"see official terms"}. Confirm current terms on the official page before applying.`);
   d.verifiedTs=d.verified?Date.parse(d.verified):0;
   const vd=d.verifiedTs?new Date(d.verifiedTs):null;
   d.dateLabel=vd?months[vd.getUTCMonth()]+" "+vd.getUTCDate():"Verified";
@@ -1296,53 +1330,73 @@ function _hydrate(d){
   d.trend=(d.valueUsd||0)>=10000?1:0;
   d.deals=[{label:"Deal 1",title:d.offer,active:true,
     body:d.desc+" Always confirm current eligibility, limits and regional availability on the official site before claiming.",
-    steps:["Open the official programme page from the Claim button","Check eligibility for your startup stage and region","Apply or activate the offer on the provider site"]}];
+    steps:isFreeTierSource
+      ?["Open the official site from the Claim button","Create your free account","Check the free-tier limits on the official pricing page before upgrading"]
+      :["Open the official programme page from the Claim button","Check eligibility for your startup stage and region","Apply or activate the offer on the provider site"]}];
   return applyTags(d);
 }
 async function loadCatalogue(){
   document.body.classList.add("catalogue-loading");
-  try{
-    let r;try{r=await fetch("/deals.json");if(!r.ok)throw new Error("HTTP "+r.status);}catch(e1){r=await fetch("/deals.json?retry=1");}
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const cat=await r.json();
-    CATALOGUE_META=cat;
-    const curatedByKey=new Map();
-    for(const c of DEALS){
-      for(const k of [c.domain,_norm(c.name)]){if(!k)continue;
-        if(!curatedByKey.has(k))curatedByKey.set(k,[]);curatedByKey.get(k).push(c);}
-    }
+  const files=["/deals.json","/freefor.json","/freestuff.json"]; /* priority order */
+  const fetchOne=async f=>{
+    try{const r=await fetch(f);if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();}
+    catch(e){const r=await fetch(f+"?retry=1");if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+  };
+  const results=await Promise.allSettled(files.map(fetchOne));
+  let added=0,skipped=0;
+  const ids=new Set(DEALS.map(d=>d.id));
+  const normClaim=u=>String(u||"").toLowerCase().replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"").replace(/([?&])utm_[^&]*/g,"$1").replace(/[?&]$/,"");
+  const freeish=t=>/free tier|free plan/i.test(t||"");
+  /* purana rule deals.json ke liye: sirf curated se dedupe (total 3,285 wala hisaab) */
+  const curatedByKey=new Map();
+  for(const c of DEALS){
+    for(const k of [c.domain,_norm(c.name)]){if(!k)continue;
+      if(!curatedByKey.has(k))curatedByKey.set(k,[]);curatedByKey.get(k).push(c);}
+  }
+  /* naye sources ke liye poora set: curated + dataset + pehle accept hue */
+  const claims=new Set(), nameDomain=new Set();
+  const remember=d=>{
+    const ck=normClaim(d.claim);if(ck)claims.add(ck);
+    if(d.domain&&freeish((d.title||"")+" "+(d.offer||"")))nameDomain.add(_norm(d.name)+"|"+d.domain);
+  };
+  DEALS.forEach(remember);
+  results.forEach((res,i)=>{
+    if(res.status!=="fulfilled")return; /* ek file fail ho to baaki chalein, curated hamesha */
+    const cat=res.value;
+    if(i===0)CATALOGUE_META=cat;
     _fixDomains(cat.deals);
-    const ids=new Set(DEALS.map(d=>d.id));
-    let added=0,skipped=0;
     for(const raw of cat.deals){
       if(ids.has(raw.id)){skipped++;continue;}
-      const cands=[...(curatedByKey.get(raw.domain)||[]),...(curatedByKey.get(_norm(raw.name))||[])];
       let dup=false;
-      for(const c of cands){
-        if(raw.claim&&c.claim&&raw.claim.replace(/\/$/,"")===c.claim.replace(/\/$/,"")){dup=true;break;}
-        const a=_toks(raw.title),b=_toks(c.title+" "+(c.offer||""));
-        for(const t of _STOP){a.delete(t);b.delete(t);}
-        if(a.size&&b.size){
-          let inter=0;for(const t of a)if(b.has(t))inter++;
-          if(inter/(a.size+b.size-inter)>=0.35){dup=true;break;}
+      if(i===0){
+        const cands=[...(curatedByKey.get(raw.domain)||[]),...(curatedByKey.get(_norm(raw.name))||[])];
+        for(const c of cands){
+          if(raw.claim&&c.claim&&raw.claim.replace(/\/$/,"")===c.claim.replace(/\/$/,"")){dup=true;break;}
+          const a=_toks(raw.title),b=_toks(c.title+" "+(c.offer||""));
+          for(const t of _STOP){a.delete(t);b.delete(t);}
+          if(a.size&&b.size){
+            let inter=0;for(const t of a)if(b.has(t))inter++;
+            if(inter/(a.size+b.size-inter)>=0.35){dup=true;break;}
+          }
         }
+      }else{
+        const claimKey=normClaim(raw.claim);
+        const ndKey=raw.domain?_norm(raw.name)+"|"+raw.domain:"";
+        if(claimKey&&claims.has(claimKey))dup=true;
+        else if(ndKey&&nameDomain.has(ndKey)&&freeish((raw.title||"")+" "+(raw.offer||"")))dup=true;
       }
       if(dup){skipped++;continue;}
-      DEALS.push(_hydrate(raw));ids.add(raw.id);added++;
+      DEALS.push(_hydrate(raw));ids.add(raw.id);remember(raw);added++;
     }
-    [...DEALS].filter(d=>d.verifiedTs).sort((a,b)=>b.verifiedTs-a.verifiedTs)
-      .slice(0,24).forEach(d=>d.isNew=true);
-    DEALS.slice(-8).forEach(d=>{if(!d.source)d.isNew=true;});
-    const ckq=document.getElementById("ck-q");
-    if(ckq)ckq.placeholder=`Search ${DEALS.length.toLocaleString()} deals, brands, categories...`;
-    buildChrome();route();
-    document.body.classList.remove("catalogue-loading");
-    return {added,skipped,total:DEALS.length};
-  }catch(e){
-    document.body.classList.remove("catalogue-loading");
-    /* API/CDN down: curated catalogue keeps rendering */
-    return {added:0,skipped:0,total:DEALS.length,error:String(e)};
-  }
+  });
+  [...DEALS].filter(d=>d.verifiedTs&&(!d.source||d.source==="startupperks"))
+    .sort((a,b)=>b.verifiedTs-a.verifiedTs).slice(0,24).forEach(d=>d.isNew=true);
+  DEALS.slice(-8).forEach(d=>{if(!d.source)d.isNew=true;});
+  const ckq=document.getElementById("ck-q");
+  if(ckq)ckq.placeholder=`Search ${DEALS.length.toLocaleString()} deals, brands, categories...`;
+  buildChrome();route();
+  document.body.classList.remove("catalogue-loading");
+  return {added,skipped,total:DEALS.length};
 }
 
 buildChrome();

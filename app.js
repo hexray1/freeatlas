@@ -613,7 +613,7 @@ function matches(d){
   if(f.type==="category"){const c=CATEGORIES.find(x=>x.name===f.name);return c&&c.match(d);}
   if(f.type==="trend")return !!d.trend;
   if(f.type==="new")return !!d.isNew;
-  if(f.type==="radar")return !!d.trend||!!d.endsOn;
+  if(f.type==="radar")return !!d.trend||(!!d.endsOn&&d.endsOn>=todayIST());
   if(f.type==="student")return !!d.student;
   if(f.type==="startup")return !!d.startup;
   if(f.type==="expiring")return !!d.endsOn&&d.endsOn>=todayIST();
@@ -1381,6 +1381,11 @@ async function loadCatalogue(){
     _fixDomains(cat.deals);
     for(const raw of cat.deals){
       if(ids.has(raw.id)){skipped++;continue;}
+      /* expired/dead guard: endsOn aaj (IST) se pehle = expired, kabhi mat dikhao;
+         khaali naam/title ya bina http claim wala record dead hai. */
+      if(raw.endsOn&&String(raw.endsOn).slice(0,10)<todayIST()){skipped++;continue;}
+      if(!String(raw.name||"").trim()||!String(raw.title||"").trim()||
+         !/^https?:\/\/[^\s]+\.[^\s]+/.test(String(raw.claim||"").trim())){skipped++;continue;}
       let dup=false;
       if(i===0){
         const cands=[...(curatedByKey.get(raw.domain)||[]),...(curatedByKey.get(_norm(raw.name))||[])];

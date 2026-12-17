@@ -104,6 +104,40 @@ function jaccard(a, b) {
   return inter / (ta.size + tb.size - inter);
 }
 const freeish = (s) => /free tier|free plan|free forever|always free|free to start|free account/i.test(s || "");
+/* ---- expired/dead/duplicate filter (17 Dec 2026 audit) ----
+   In sources me endsOn hota hi nahi (free tier), isliye expired lagu nahi;
+   dead = khaali naam ya bina http claim. Duplicate: generic "Brand — Free
+   Tier" listing jab pool me usi brand ki curated/richer free listing pehle
+   se hai. Alag product/programme wali listing duplicate nahi hai.
+   ip-api (ip-api.com) aur ipapi (ipapi.co) alag provider hain, dono bachein. */
+const GENERIC_WORDS = new Set(["free", "tier", "plan", "available", "the", "a", "for", "and",
+  "with", "your", "get", "start", "to", "of", "on", "starter", "cloud", "api", "app",
+  "platform", "service", "services", "online", "account", "basic", "personal",
+  "individual", "hobby", "community", "edition", "version"]);
+const toksOf = (s) => new Set(String(s || "").toLowerCase().match(/[a-z0-9]+/g) || []);
+function titleRemainder(name, title) {
+  const nt = toksOf(name);
+  return [...toksOf(title)].filter((t) => !nt.has(t) && !GENERIC_WORDS.has(t));
+}
+const isGenericFree = (d) => titleRemainder(d.name, d.title).length === 0;
+const isDead = (d) => !String(d.name || "").trim() || !String(d.title || "").trim() ||
+  !/^https?:\/\/[^\s]+\.[^\s]+/.test(String(d.claim || "").trim());
+/* haath se verify kiye exception: alag company/product, duplicate nahi */
+const KEEP_GENERIC = new Set(["fs-muse-website-builder", "fs-jetbrains-ide", "ff-digitalocean-web-hosting",
+  "ff-ipapi-apis-data-and-ml", "ff-bunny-font", "ff-jetbrains-com-ide-and-code-editing",
+  "fs-socket-io-real-time", "ff-forms-major-cloud-providers", "fs-axiom-ai-browser-automation",
+  "ff-storage-major-cloud-providers", "ff-functions-major-cloud-providers", "ff-temp-mail-org-email"]);
+/* naam ke variant ek karo: "checklyhq.com"/"render.com"/"ipgeolocation.io"
+   asal brand Checkly/Render/IPGeolocation hi hain */
+const aliasName = (v) => normName(String(v || "").toLowerCase()
+  .replace(/\.(com|io|dev|app|co|net|org|ai|so|me|tech|cloud)\b/g, " ")
+  .replace(/\bcloud\b/g, " "));
+/* haath se pakde duplicate jinki richer listing ke title me product shabd hai */
+const EXCLUDE_IDS = new Set(["ff-ory-authentication-authorization-and-user-management",
+  "ff-ipstack-data-visualization-on-maps", "ff-growthbook-feature-toggles-management-platforms",
+  "ff-gcore-cdn-and-protection", "ff-checklyhq-com-monitoring",
+  "ff-cockroachdb-cloud-managed-data-services", "fs-cronjob-org-cron",
+  "fs-railway-infrastructure", "fs-tally-forms-form"]);
 
 /* ---- topic mapping: unki category -> FreeAtlas 8 topics ---- */
 const SECTION_TOPIC = {
@@ -250,7 +284,7 @@ function curatedDeals() {
 class Pool {
   constructor() { this.byClaim = new Map(); this.byName = new Map(); this.byDomain = new Map(); this.all = []; }
   add(d, origin) {
-    const rec = { ...d, _origin: origin, _claim: normClaim(d.claim), _name: normName(d.name) };
+    const rec = { ...d, _origin: origin, _claim: normClaim(d.claim), _name: aliasName(d.name) };
     this.all.push(rec);
     if (rec._claim) this.byClaim.set(rec._claim, rec);
     if (!this.byName.has(rec._name)) this.byName.set(rec._name, []);
@@ -259,14 +293,22 @@ class Pool {
     return rec;
   }
   duplicateOf(d) {
+    if (KEEP_GENERIC.has(d.id)) return null;
     const claim = normClaim(d.claim);
     if (claim && this.byClaim.has(claim)) return { of: this.byClaim.get(claim), rule: "same claim URL" };
     const cands = new Map();
-    for (const r of this.byName.get(normName(d.name)) || []) cands.set(r, 1);
+    for (const r of this.byName.get(aliasName(d.name)) || []) cands.set(r, 1);
     if (d.domain) for (const r of this.byDomain.get(d.domain) || []) cands.set(r, 1);
     for (const r of cands.keys()) {
+      /* generic free-tier duplicate: pool me usi brand ki curated ya richer
+         free listing hai to ye wali duplicate hai (domain alag ho tab bhi) */
+      if (r._name === aliasName(d.name) && isGenericFree(d) && !KEEP_GENERIC.has(d.id) &&
+          ((r._origin === "curated" && /\bfree\b/i.test(r.title + " " + (r.offer || ""))) || isGenericFree(r) ||
+           (titleRemainder(r.name, r.title).length === 0 &&
+            !/startup|student|referral|discount|% off|trial|open source|oss|credits/i.test(r.title))))
+        return { of: r, rule: "generic free-tier duplicate of richer listing" };
       const sim = jaccard(d.title + " " + d.offer, r.title + " " + (r.offer || ""));
-      const sameName = r._name === normName(d.name);
+      const sameName = r._name === aliasName(d.name);
       const sameDomain = d.domain && r.domain === d.domain;
       if (sameName && sameDomain && (sim >= 0.35 || (freeish(d.offer) && freeish(r.title + " " + (r.offer || "")))))
         return { of: r, rule: "same domain+brand, similar offer" };
@@ -304,7 +346,7 @@ const dataset = JSON.parse(readFileSync(join(ROOT, "deals.json"), "utf8")).deals
 const pool = new Pool();
 curated.forEach((d) => pool.add(d, "curated"));
 dataset.forEach((d) => pool.add(d, "startupperks"));
-console.log(`Existing pool: curated ${curated.length} + StartupPerks ${dataset.length} (runtime total 3,285 after curated dedupe)`);
+console.log(`Existing pool: curated ${curated.length} + StartupPerks ${dataset.length} (runtime dedupe ke baad asal total site par ginna)`);
 
 const report = { date: TODAY, sources: {} };
 const acceptedAll = [];
@@ -320,10 +362,16 @@ for (const src of SOURCES) {
   }
   const usedIds = new Set(pool.all.map((d) => d.id));
   const accepted = []; const dupByOrigin = {}; const dupByRule = {};
-  let noDomain = 0;
+  let noDomain = 0, deadSkipped = 0;
   for (const raw of parsed.entries) {
     const deal = toDeal(src, raw, usedIds);
     if (!deal.domain) noDomain++;
+    if (isDead(deal)) { deadSkipped++; continue; }
+    if (EXCLUDE_IDS.has(deal.id)) {
+      dupByRule["manual duplicate exclusion (17 Dec audit)"] =
+        (dupByRule["manual duplicate exclusion (17 Dec audit)"] || 0) + 1;
+      continue;
+    }
     const dup = pool.duplicateOf(deal);
     if (dup) {
       dupByOrigin[dup.of._origin] = (dupByOrigin[dup.of._origin] || 0) + 1;
@@ -346,7 +394,8 @@ for (const src of SOURCES) {
     parsed: parsed.entries.length, unparsed: parsed.unparsed.length,
     unparsedSample: parsed.unparsed.slice(0, 10),
     paidExcluded: parsed.paid || 0,
-    duplicates: parsed.entries.length - accepted.length, dupByOrigin, dupByRule,
+    duplicates: parsed.entries.length - accepted.length - deadSkipped, dupByOrigin, dupByRule,
+    deadSkipped,
     accepted: accepted.length, categories: Object.keys(cats).length,
     noDomain, licenceFiles, readmeLicence,
     bytes: JSON.stringify(out).length,
@@ -364,5 +413,5 @@ if (!DRY) {
   }
 }
 const newUnique = acceptedAll.length;
-console.log(`\nTOTAL: naye unique ${newUnique} | purana runtime total 3,285 -> naya ${3285 + newUnique}`);
+console.log(`\nTOTAL: naye unique ${newUnique} (asal runtime total site harness se verify karo)`);
 console.log(DRY ? "[dry-run] kuch likha nahi" : "freefor.json + freestuff.json likh diye");

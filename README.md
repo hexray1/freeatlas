@@ -51,7 +51,8 @@ on subdomain enable / existing-worker update on 15 Dec 2026.
   Chatbots, Coding Agents, App Builders, Image, Voice, Music) and
   Cloud & Hosting (Computing, Hosting, Storage, Domains, VPN) topic pages.
 - Brands page: sort by Most Deals / Name A–Z / Trending + topic and
-  category filters with live counts (2,670 brands, 3,285 deals).
+  category filters with live counts (4,394 brands, 5,009 deals after the
+  17 Dec 2026 duplicate/expired cleanup: 5 expired + 183 duplicate removed).
 - Blog: 12 original guides with dates and read times.
 - SEO: static stub pages for 40 top deals at `/resources/<slug>/`
   (title/meta/OG/canonical, visible summary, Muse codes, link to the app
